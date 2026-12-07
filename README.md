@@ -70,6 +70,9 @@ typed at its terminal) says so the next time it waits. `/away N`, `/away off` an
 
 1. **Teams, once:** a private channel, and a Workflows webhook so that your phone is notified.
    [docs/teams-workflow.md](docs/teams-workflow.md) shows how, step by step, with screenshots.
+   The workflow is also ready to import into Power Automate,
+   [docs/teams-workflow/workflow.zip](docs/teams-workflow/workflow.zip): then you only pick your
+   Teams connection, team and channel.
 2. **The bridge, on each machine:**
 
    ```sh
@@ -161,8 +164,9 @@ the key and hour in the `thread` field, or starts a new post when the field is e
   day: run `teams-bridge login` on that machine.
 - **Notices from your scripts:** `teams-bridge send [--thread NAME] [--status good|attention|accent]
   [--big] [--report] TITLE [LINE...]` posts a card through the webhook, e.g. when an unattended
-  test run finishes. The same `--thread NAME` replies to the newest post beginning `[NAME]`, or
-  starts one. Lines beginning with PASS are green, with FAIL red. It needs no login and writes no
+  test run finishes. The same `--thread NAME` replies to the newest post beginning `[NAME]`
+  (`build` does not find `[nightly-build]`), or starts one; a session's KEY-HOUR, e.g.
+  `cc-0e025f15-1207-15`, goes to that session's post. Lines beginning with PASS are green, with FAIL red. It needs no login and writes no
   file; it tries 3 times, 10 s apart, and exits 1 if it could not post. Replies to these posts
   reach no session. For root, e.g. at boot, give it a configuration of its own, a `config.json`
   holding only `{"webhook": "…"}` (mode 0600) in `TEAMS_BRIDGE_CONFIG`.
@@ -262,6 +266,7 @@ By function. Everything particular to an agent is in its own directory, e.g. `te
 | `teams_bridge/agents.py` | the agents the bridge knows |
 | `teams_bridge/cli.py` | the `teams-bridge` command |
 | `teams_bridge/claude/` | Claude Code: see [docs/claude.md](docs/claude.md#code) |
+| `tools/workflow_package.py` | makes `docs/teams-workflow/workflow.zip` from a Power Automate export, naming no one |
 
 ### Adding an agent
 
