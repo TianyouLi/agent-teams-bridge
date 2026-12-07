@@ -159,6 +159,13 @@ the key and hour in the `thread` field, or starts a new post when the field is e
 - **Expired login:** Microsoft logins expire, e.g. after 90 days without use. Then Teams can't be
   read. With a webhook set up, a waiting session still says so in its thread, at most twice a
   day: run `teams-bridge login` on that machine.
+- **Notices from your scripts:** `teams-bridge send [--thread NAME] [--status good|attention|accent]
+  [--big] [--report] TITLE [LINE...]` posts a card through the webhook, e.g. when an unattended
+  test run finishes. The same `--thread NAME` replies to the newest post beginning `[NAME]`, or
+  starts one. Lines beginning with PASS are green, with FAIL red. It needs no login and writes no
+  file; it tries 3 times, 10 s apart, and exits 1 if it could not post. Replies to these posts
+  reach no session. For root, e.g. at boot, give it a configuration of its own, a `config.json`
+  holding only `{"webhook": "…"}` (mode 0600) in `TEAMS_BRIDGE_CONFIG`.
 - **Load:** the sessions of one machine share a single read of the channel. That is one read
   every 8 s while a session is away and every 30 s otherwise, however many sessions there are.
   When Graph throttles, the bridge waits as long as Graph asks (at most 5 minutes).
@@ -248,6 +255,7 @@ By function. Everything particular to an agent is in its own directory, e.g. `te
 | `teams_bridge/away.py` | away mode of a session: `/away [N\|off]`, `/back`, `/mute`, `/unmute`, away by itself |
 | `teams_bridge/replies.py` | your text → answers (no I/O) |
 | `teams_bridge/listener.py` | waiting for you in a session's thread: posting, your replies, away mode |
+| `teams_bridge/notice.py` | `teams-bridge send`: notices from your scripts |
 | `teams_bridge/watch.py` | the watcher: ended sessions, continued headless |
 | `teams_bridge/procs.py` | processes: is the agent still running, starting in the background |
 | `teams_bridge/autostart.py` | starting the watcher at boot (crontab, LaunchAgent, Startup folder) |

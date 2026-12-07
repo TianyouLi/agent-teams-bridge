@@ -19,6 +19,9 @@ Microsoft Teams, e.g. on the phone.
   teams-bridge login        redo the Microsoft login (device code)
   teams-bridge watch        continue ended sessions from Teams (started by the hooks and at boot)
   teams-bridge hook         run as a Claude Code hook (hook JSON on standard input)
+  teams-bridge send [--thread NAME] [--status good|attention|accent] [--big] [--report] TITLE [LINE...]
+                            a notice from your scripts, through the webhook (no login needed,
+                            nothing written); replies to it reach no session
 
 Away mode is each session's own. In Teams: /mute or /unmute as a reply in a session's thread
 is for that session. /sessions as a new post: every machine lists its sessions.
@@ -29,7 +32,7 @@ import sys
 import time
 import urllib.error
 
-from . import agents, autostart, away, config, graph, procs, sessions, teams, watch
+from . import agents, autostart, away, config, graph, notice, procs, sessions, teams, watch
 from .claude import hooks, install
 
 
@@ -219,6 +222,8 @@ def command(cmd, argv):
         do_uninstall(argv[1:] == ["--purge"])
     elif cmd in ("setup", "status", "test", "login", "watch"):
         {"setup": setup, "status": status, "test": selftest, "login": graph.login, "watch": watch.watch}[cmd]()
+    elif cmd == "send":
+        notice.main(argv[1:])
     elif cmd in ("help", "-h", "--help"):
         print(__doc__)
     else:

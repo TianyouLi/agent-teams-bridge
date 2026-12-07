@@ -106,8 +106,7 @@ class MockTeams:
         out = []
         for m in self.thread(key):
             if m["attachments"]:
-                card = json.loads(m["attachments"][0]["content"])
-                out.append("\n".join(b["text"] for b in card["body"]))
+                out.append(card_text(json.loads(m["attachments"][0]["content"])))
             else:
                 out.append(re.sub(r"<[^>]+>", "\n", m["body"]["content"]).strip())
         return out
@@ -201,8 +200,16 @@ class MockTeams:
 
     def texts_of_root(self, r):
         return [m["body"]["content"] if not m["attachments"] else
-                "\n".join(b["text"] for b in json.loads(m["attachments"][0]["content"])["body"])
+                card_text(json.loads(m["attachments"][0]["content"]))
                 for m in [r] + r["replies"]]
+
+
+def card_text(card):
+    """The text of an adaptive card's blocks, also inside containers."""
+    def blocks(items):
+        for b in items:
+            yield from blocks(b["items"]) if "items" in b else [b.get("text", "")]
+    return "\n".join(blocks(card["body"]))
 
 
 def configure(config_dir, state_dir, url, webhook=True, poll=0.05, idle_poll=None):

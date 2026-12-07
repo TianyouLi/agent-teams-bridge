@@ -20,8 +20,9 @@ class LoginError(RuntimeError):
     """Not logged in, or the login expired: `teams-bridge login` is needed."""
 
 
-def http(url, data=None, headers=None, form=False):
-    """GET, or POST data as JSON (form=True: as a form). Returns the decoded JSON reply."""
+def http(url, data=None, headers=None, form=False, clock=True):
+    """GET, or POST data as JSON (form=True: as a form). Returns the decoded JSON reply.
+    clock=False: write nothing (the clock offset is not noted)."""
     headers = dict(headers or {})
     body = None
     if data is not None and form:
@@ -32,7 +33,8 @@ def http(url, data=None, headers=None, form=False):
     with urllib.request.urlopen(urllib.request.Request(url, body, headers), timeout=60) as r:
         text = r.read()
         try:
-            note_clock(r.headers.get("Date"))
+            if clock:
+                note_clock(r.headers.get("Date"))
         except OSError:  # the request went through; a clock that is not saved does not matter
             pass
     return json.loads(text) if text.strip() else {}
