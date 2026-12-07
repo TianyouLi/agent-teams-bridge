@@ -126,13 +126,14 @@ def selftest():
     c = config.load()
     s = sessions.new("test%s" % time.strftime("%H%M%S"), "teams-bridge test")
     me, start = graph.my_id(), time.time()
+    teams.snapshot(c, 0)  # (brings the clock offset up to date)
+    s["last"] = graph.teams_now() - 2000  # a reply from now on counts, however soon it comes
     m = teams.post(c, s, "👋 teams-bridge test", ["Reply in this thread within 5 minutes."])
     if m:
         s["root"], s["mine"] = m["id"], [m["id"]]
     print("posted [%s], waiting for your reply ..." % s["thread"], flush=True)
     while time.time() - start < 300:
         messages, s["root"] = teams.thread_messages(c, s, teams.snapshot(c, 0))
-        s["last"] = s["last"] or max([1] + [int(x["id"]) for x in messages])
         new = teams.new_replies(messages, me, s)
         if new:
             text = teams.plain(new[-1])
