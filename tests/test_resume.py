@@ -16,11 +16,12 @@ FAKE_CLAUDE = '''
 import json, os, sys
 calls = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calls.json")
 seen = json.load(open(calls)) if os.path.exists(calls) else []
-seen.append({"argv": sys.argv[1:], "cwd": os.getcwd(), "resumed": os.environ.get("TEAMS_BRIDGE_RESUMED"),
+prompt = sys.stdin.read()
+seen.append({"argv": sys.argv[1:], "prompt": prompt, "cwd": os.getcwd(), "resumed": os.environ.get("TEAMS_BRIDGE_RESUMED"),
              "claudecode": os.environ.get("CLAUDECODE")})
 json.dump(seen, open(calls, "w"))
 print("a line from a shell start-up file")
-if "please fail" in sys.argv[-1]:
+if "please fail" in prompt:
     print(json.dumps({"type": "result", "is_error": True, "result": "API Error: overloaded"}))
     sys.exit(1)
 print(json.dumps({"type": "result", "is_error": False, "result": "fixed it"}))
@@ -106,7 +107,7 @@ class Ending(Ended):
         self.assertTrue(self.has("Continuing this session headless"))
         call = self.ran()[0]
         self.assertEqual(call["argv"][:7], ["-p", "--output-format", "json", "--resume", A, "--permission-mode", "auto"])
-        self.assertTrue(call["argv"][-1].endswith("fix the bug"))
+        self.assertTrue(call["prompt"].endswith("fix the bug"))
         self.assertEqual(os.path.realpath(call["cwd"]), os.path.realpath(self.proj))
         self.assertEqual(call["resumed"], A)
         self.assertIsNone(call["claudecode"])  # not taken for a Claude inside a Claude
@@ -120,7 +121,7 @@ class Ending(Ended):
         for i, text in enumerate(["one", "two"], 1):
             self.mock.reply(key(), text)
             self.wait_for(lambda: len(self.ran()) == i)
-        self.assertTrue(self.ran()[1]["argv"][-1].endswith("two"))
+        self.assertTrue(self.ran()[1]["prompt"].endswith("two"))
         w.join()
 
     def test_crash_is_noticed(self):
@@ -207,11 +208,11 @@ class Ending(Ended):
 class Command(unittest.TestCase):
     def test_through_the_login_shell(self):
         s = dict(sessions.new(A, "/p"), mode="default", program="/opt/claude")
-        argv = claude.resume_command({}, s, "hi", "/bin/zsh")
+        argv = claude.resume_command({}, s, "/bin/zsh")
         self.assertEqual(argv[:4], ["/bin/zsh", "-lic", 'claude "$@"', "claude"])
-        self.assertEqual(argv[4:], ["-p", "--output-format", "json", "--resume", A, "--permission-mode", "default",
-                                    "--", claude.RESUMED_TEXT + "hi"])
-        self.assertEqual(claude.resume_command({}, s, "hi", "")[0], "/opt/claude")
+        self.assertEqual(argv[4:], ["-p", "--output-format", "json", "--resume", A, "--permission-mode", "default"])
+        self.assertEqual(claude.resume_command({}, s, "")[0], "/opt/claude")
+        self.assertEqual(claude.resume_prompt("a\nb"), claude.RESUMED_TEXT + "a\nb")
 
     def test_result_after_other_output(self):
         self.assertEqual(claude.result('Welcome!\n{"result": "done", "is_error": false}\n'), ("done", False))

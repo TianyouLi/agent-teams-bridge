@@ -44,16 +44,22 @@ def at_terminal(s):
 POSIX_SHELLS = ("sh", "bash", "zsh", "ksh", "dash", "ash", "mksh")
 
 
-def resume_command(c, s, text, shell):
-    """claude -p --resume, started the way your terminal starts it: through your login shell
-    (shell), so that what it sets up for Claude (a wrapper function, its login, PATH) is there,
-    also after a reboot. Without a shell, claude itself."""
+def resume_prompt(text):
+    """What a headless run of the session is given, on its standard input: your reply, said to come
+    from Teams. (Not as an argument: on Windows, `claude` is often a .cmd file, and cmd.exe cuts an
+    argument at its first line break.)"""
+    return RESUMED_TEXT + text
+
+
+def resume_command(c, s, shell):
+    """claude -p --resume (the prompt comes on standard input), started the way your terminal
+    starts it: through your login shell (shell), so that what it sets up for Claude (a wrapper
+    function, its login, PATH) is there, also after a reboot. Without a shell, claude itself."""
     args = ["-p", "--output-format", "json", "--resume", s["id"]]
     if s["mode"]:
         args += ["--permission-mode", s["mode"]]
         if s["mode"] == "bypassPermissions":
             args += ["--allow-dangerously-skip-permissions"]
-    args += ["--", RESUMED_TEXT + text]
     if shell and os.path.basename(shell) not in POSIX_SHELLS:
         shell = ""  # e.g. fish: 'claude "$@"' is not its language; run claude itself
     if shell:

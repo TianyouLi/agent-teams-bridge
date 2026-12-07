@@ -36,9 +36,11 @@ class RealCrontab(unittest.TestCase):
         os.makedirs(self.bin, exist_ok=True)
         self.path = os.environ["PATH"]
         os.environ["PATH"] = self.bin + os.pathsep + self.path
+        self.where, autostart.where = autostart.where, lambda: "cron"  # (on macOS too: never a real LaunchAgent)
 
     def tearDown(self):
         os.environ["PATH"] = self.path
+        autostart.where = self.where
 
     def fake(self, script):
         p = os.path.join(self.bin, "crontab")

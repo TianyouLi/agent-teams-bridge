@@ -267,7 +267,8 @@ An agent needs two things:
    - `ON_PURPOSE`, the end reasons that mean you ended the session yourself;
    - `pid()`, the id of its process: give it to `listener.listen(pid=…)` and keep it in the
      session, so that a crash or a reboot is noticed;
-   - `resume_command()` and `result()`, how to continue a session headless and read the answer;
+   - `resume_command()`, `resume_prompt()` and `result()`, how to continue a session headless
+     (the prompt goes to its standard input) and read the answer;
    - `at_terminal()`, how you continue it at a terminal.
 
    List it in `teams_bridge/agents.py`.

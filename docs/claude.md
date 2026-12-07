@@ -69,8 +69,9 @@ What the hooks rely on:
 The watcher continues a Claude Code session with your reply like this:
 
 ```sh
-cd <its directory> && <your login shell> -lic 'claude "$@"' claude -p --output-format json \
-    --resume <session> --permission-mode <its mode> -- "<a line saying it comes from Teams> <your reply>"
+cd <its directory> && echo "<a line saying it comes from Teams> <your reply>" |
+    <your login shell> -lic 'claude "$@"' claude -p --output-format json --resume <session> \
+    --permission-mode <its mode>
 ```
 
 (with `--allow-dangerously-skip-permissions` added for the mode `bypassPermissions`, which
@@ -81,6 +82,8 @@ Claude Code requires for it.)
   function, so the bridge calls `claude` without `exec`. A login shell that is not sh-like (e.g.
   fish) is left out: `claude` is then run directly.
 - **JSON output,** so that lines printed by your shell's start-up files don't matter.
+- **The prompt on standard input,** not as an argument: on Windows, `claude` is often a `.cmd`
+  file, and cmd.exe cuts an argument at its first line break.
 - **Same session id** (no `--fork-session`): later, `claude --resume <session>` at a terminal has
   the whole conversation, including what was done from Teams.
 - **Permission requests of that run come to Teams:** the watcher sets `TEAMS_BRIDGE_RESUMED` to

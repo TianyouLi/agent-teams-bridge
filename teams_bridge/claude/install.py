@@ -152,8 +152,9 @@ def problems(settings_path=SETTINGS):
         return [str(e)]
     found = []
     for cmd in cmds:
-        files = [x for x in shlex.split(cmd, posix=os.name != "nt") if os.sep in x or x.endswith("teams-bridge")]
-        found += ["missing: %s" % x for x in files if not os.path.exists(x.strip('"'))]
+        words = [x.strip('"') for x in shlex.split(cmd, posix=os.name != "nt")]  # (Windows: quotes stay)
+        files = [x for x in words if "/" in x or os.sep in x or x.endswith("teams-bridge")]
+        found += ["missing: %s" % x for x in files if not os.path.exists(x)]
     if cmds and cmds != {command("hook")}:
         found.append("installed from another place or version (%s)" % sorted(cmds)[0])
     return found

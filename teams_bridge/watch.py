@@ -150,9 +150,9 @@ def resume(c, s, text):
     cwd = s["cwd"] if os.path.isdir(s["cwd"]) else config.HOME
     try:
         shell = "" if c["shell"] == "none" else c["shell"] or procs.login_shell()
-        p = subprocess.run(agent.resume_command(c, s, text, shell), cwd=cwd,
+        p = subprocess.run(agent.resume_command(c, s, shell), cwd=cwd,
                            env=procs.clean_env(agents.env_vars(), **{RESUMED: s["id"]}),
-                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           input=agent.resume_prompt(text).encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            timeout=c["max_wait_seconds"])
         out, err = p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")
     except (OSError, subprocess.TimeoutExpired) as e:
