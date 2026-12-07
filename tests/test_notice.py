@@ -6,7 +6,7 @@ import sys
 import unittest
 
 from support import REPO, BridgeTest, config
-from teams_bridge import notice
+from teams_bridge import graph, notice, teams
 
 
 def cards(mock):
@@ -43,6 +43,29 @@ class Send(BridgeTest):
         self.assertEqual(self.run_cli("--thread", "run-77", "other")[0], 0)
         with self.mock.lock:
             self.assertEqual([len(r["replies"]) for r in self.mock.roots], [1, 0])
+
+    def test_a_name_does_not_find_a_longer_one(self):
+        # the workflow replies to the newest post containing "thread": "build]" was in "[nightly-build]"
+        self.assertEqual(self.run_cli("--thread", "nightly-build", "start")[0], 0)
+        self.assertEqual(self.run_cli("--thread", "build", "other")[0], 0)
+        self.assertEqual(self.run_cli("--thread", "build", "again")[0], 0)
+        with self.mock.lock:
+            self.assertEqual([len(r["replies"]) for r in self.mock.roots], [0, 1])
+
+    def test_a_session_key_goes_to_the_session_post(self):
+        s = {"thread": "claude h · /w · cc-0e025f15", "key": "cc-0e025f15", "part": "1207-15"}
+        graph.http(config.load()["webhook"], teams.card(s, "waiting", [], new=True))
+        self.assertEqual(self.run_cli("--thread", "build", "other")[0], 0)
+        self.assertEqual(self.run_cli("--thread", "cc-0e025f15-1207-15", "to the session")[0], 0)
+        with self.mock.lock:
+            self.assertEqual([len(r["replies"]) for r in self.mock.roots], [1, 0])
+
+    def test_thread_marks(self):
+        self.assertEqual(notice.thread_mark("build"), "[build]")
+        self.assertEqual(notice.thread_mark("cc-0e025f15-1207-15"), "cc-0e025f15-1207-15]")
+        self.assertEqual(notice.thread_mark("cc-0e025f15"), "cc-0e025f15]")
+        self.assertEqual(notice.thread_mark("cc-0e025f15-x"), "[cc-0e025f15-x]")
+        self.assertEqual(notice.card("t", [], thread="build")["thread"], "[build]")
 
     def test_report(self):
         msg = notice.card("why slow", ["cause: x"], report=True)

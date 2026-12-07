@@ -13,6 +13,7 @@ run anywhere, also as root at boot with a configuration of its own (TEAMS_BRIDGE
                   and a first line saying that nothing was changed
   Lines beginning with PASS are green, with FAIL red.
 """
+import re
 import socket
 import sys
 import time
@@ -20,8 +21,17 @@ import time
 from . import config, graph
 
 STATUSES = ("good", "attention", "accent")
+SESSION = re.compile(r"cc-[0-9A-Za-z]{8}(-\d{4}-\d{2})?")  # a session's KEY or KEY-HOUR, as in teams.HEADING
 REPORT = ("This is an investigation report, not a test result: no code was changed, nothing was rearmed "
           "or rebooted; the next step waits for your decision.")
+
+
+def thread_mark(thread):
+    """What the workflow looks for in the channel's posts (it replies to the newest post containing
+    it): the whole first line "[NAME]", so that "build" does not find "[nightly-build]". A
+    session's post begins "[AGENT HOST · DIRECTORY · KEY-HOUR]": for its KEY-HOUR only the end of
+    that line, which is unique by itself (and the "·" would not match: it is escaped in the post)."""
+    return thread + "]" if SESSION.fullmatch(thread) else "[%s]" % thread
 
 
 def card(title, lines, thread="", status="", big=False, report=False):
@@ -47,7 +57,7 @@ def card(title, lines, thread="", status="", big=False, report=False):
             "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "type": "AdaptiveCard",
             "version": "1.4", "body": body, "fallbackText": plain}}]}
     if thread:
-        msg["thread"] = thread + "]"  # (the end of the first line: "[NAME]", not "[NAME-2]")
+        msg["thread"] = thread_mark(thread)
     return msg
 
 
