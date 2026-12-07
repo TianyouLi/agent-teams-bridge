@@ -40,6 +40,28 @@ finds the post by it and replies to it. When the field is empty, or there is no 
 the card starts a new post: the bridge sends an empty `thread` when a session becomes away (at
 most once an hour), so that your phone notifies you.
 
+### Quickest: import it
+
+[`teams-workflow/workflow.zip`](teams-workflow/workflow.zip) is the flow below, ready to import.
+
+1. Download it, open [Power Automate](https://make.powerautomate.com) and click **My flows**,
+   **Import**, **Import Package (Legacy)**. Upload the file. (The Workflows app in Teams can't
+   import; flows imported here show up there too.)
+2. Under **Related resources**, click **Select during import** next to **Microsoft Teams**, pick
+   your Teams connection (or create one: Teams asks you to sign in), then click **Import**.
+3. Open the imported flow **agent-teams-bridge** and click **Edit**. In each of its four Teams
+   actions (the two **Post card in a chat or channel**, **Get messages**, **Reply with an
+   adaptive card in a channel**) set **Team** and **Channel** to the channel of step 1. The
+   package names no channel, so it can't post anywhere until you do.
+4. Save, and copy the webhook link: in the flow's trigger, **When a Teams webhook request is
+   received**, or from Teams as in steps 4 and 5 below. The link is new, made for your flow when
+   you import it.
+
+The package is made with `python3 tools/workflow_package.py <your export.zip>`, which replaces
+everything in an export that names its author, tenant, team, channel or connection.
+
+### Or build it yourself
+
 1. In the Teams sidebar, click **…**, then **Workflows**.
 
    ![The Workflows app](teams-workflow/3-workflows-app.png)
