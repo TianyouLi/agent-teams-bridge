@@ -122,6 +122,7 @@ the key and hour in the `thread` field, or starts a new post when the field is e
 | `/away` in a session before you leave | that session posts at once |
 | `/back` or typing in the session, `/mute` in its thread | that session stops posting |
 | `/sessions` as a new post in the channel | each machine with a waiting or ended session replies with its sessions: waiting, working, ended |
+| a reply in a session's thread | 👀 on your reply: it arrived and is passed on to the session |
 | a reply in the thread of a session that ended | the session goes on headless and answers in the thread |
 | `teams-bridge status` | configuration, login, away mode, this machine's sessions |
 

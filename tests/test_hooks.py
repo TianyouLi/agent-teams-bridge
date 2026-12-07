@@ -9,7 +9,7 @@ import unittest
 
 from support import OWNER, REPO, ROOT, BridgeTest, config
 from mock_teams import configure
-from teams_bridge import sessions
+from teams_bridge import sessions, teams
 from teams_bridge.claude import hooks
 
 A, B = "aaaa1111-0000", "bbbb2222-0000"
@@ -115,6 +115,49 @@ class Listening(BridgeTest):
             self.assertEqual(said(job.join()), "question %d" % i)
         self.assertEqual(len(self.mock.roots), 1)  # the session's thread
         self.assertEqual(len(self.mock.thread(key())), 6)
+
+    def reactions(self):
+        return [[r["reactionType"] for r in m["reactions"]] for m in self.mock.thread(key())]  # (thread() locks)
+
+    def test_your_reply_gets_a_reaction_before_the_session_gets_it(self):
+        job = self.in_background(hooks.handle, stop())
+        self.wait_posts(key(), 1)
+        self.mock.reply(key(), "run the tests")
+        self.assertEqual(said(job.join()), "run the tests")
+        self.assertEqual(self.reactions(), [[], ["👀"]], "on your reply, set before the session wakes up")
+        self.assertEqual(len(self.mock.thread(key())), 2, "no post of its own")
+
+    def test_quick_follow_ups_get_a_reaction_each(self):
+        job = self.in_background(hooks.handle, stop())
+        self.wait_posts(key(), 1)
+        self.mock.reply(key(), "one")
+        self.mock.reply(key(), "two")
+        job.join()
+        self.assertEqual(self.reactions()[1:], [["👀"], ["👀"]])
+
+    def test_react_to_a_post_or_a_reply(self):
+        self.mock.say("a post of yours")
+        with self.mock.lock:
+            root = self.mock.roots[-1]
+            root["replies"].append(self.mock.message("a reply", user=OWNER))
+            reply = root["replies"][-1]
+        c = config.load()
+        teams.react(c, root)
+        teams.react(c, dict(reply, replyToId=root["id"]), "✅")  # (Graph names a reply's post)
+        self.assertEqual(([r["reactionType"] for r in root["reactions"]], [r["reactionType"] for r in reply["reactions"]]),
+                         (["👀"], ["✅"]))
+
+    def test_the_reply_arrives_when_the_reaction_fails(self):
+        react = teams.react
+        teams.react = lambda c, m, reaction=teams.SEEN: (_ for _ in ()).throw(OSError("Teams is down"))
+        try:
+            job = self.in_background(hooks.handle, stop())
+            self.wait_posts(key(), 1)
+            self.mock.reply(key(), "go on")
+            self.assertEqual(said(job.join()), "go on")
+        finally:
+            teams.react = react
+        self.assertEqual(self.reactions(), [[], []])
 
     def test_quick_follow_ups_are_one_message(self):
         job = self.in_background(hooks.handle, stop())

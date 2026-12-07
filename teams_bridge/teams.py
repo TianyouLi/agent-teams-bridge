@@ -100,6 +100,16 @@ def snapshot(c, max_age):
         return value
 
 
+SEEN = "👀"  # the reaction that says "your reply arrived and is passed on"
+
+
+def react(c, m, reaction=SEEN):
+    """React to a message in the channel (as you): quiet, no post and no notification."""
+    parent = m.get("replyToId")
+    path = channel(c) + ("/%s/replies/%s" % (parent, m["id"]) if parent else "/%s" % m["id"])
+    graph.call(c, path + "/setReaction", {"reactionType": reaction})
+
+
 def plain(m):
     """Text of a message (Teams sends HTML)."""
     t = m["body"].get("content") or ""
@@ -160,10 +170,11 @@ def thread_messages(c, s, snap):
         if p["id"] == root or key == s["key"]:
             root = root or (p["id"] if mark == tag(s) else None)
             root_seen = root_seen or p["id"] == root
-            out += [p] + p.get("replies", [])
+            out += [p] + [dict(r, replyToId=r.get("replyToId") or p["id"]) for r in p.get("replies", [])]
     if root and not root_seen:  # newer posts pushed the thread out of the 50 newest
         try:
-            out += graph.call(c, channel(c) + "/%s/replies?$top=50" % root).get("value", [])
+            out += [dict(r, replyToId=r.get("replyToId") or root)
+                    for r in graph.call(c, channel(c) + "/%s/replies?$top=50" % root).get("value", [])]
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise

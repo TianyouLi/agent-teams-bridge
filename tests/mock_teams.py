@@ -69,7 +69,7 @@ class MockTeams:
         frm = {"user": {"id": user, "displayName": "You"}} if user else {"application": {"displayName": app}}
         att = [{"contentType": "application/vnd.microsoft.card.adaptive", "content": json.dumps(card)}] if card else []
         body = '<attachment id="1"></attachment>' if card else text
-        return {"id": self.new_id(), "from": frm, "attachments": att, "deletedDateTime": None,
+        return {"id": self.new_id(), "from": frm, "attachments": att, "deletedDateTime": None, "reactions": [],
                 "body": {"contentType": "html" if html or card else "text", "content": body}}
 
     def find_root(self, key):
@@ -127,7 +127,7 @@ class MockTeams:
             code, out = self.route(method, u.path, parse_qs(u.query), raw, h.headers)
         except Exception as e:  # noqa: BLE001
             code, out = 500, {"error": repr(e)}
-        data = json.dumps(out).encode()
+        data = b"" if out is None else json.dumps(out).encode()  # (204: no body)
         h.send_response(code)
         if code == 429:
             h.send_header("Retry-After", "1")
@@ -182,7 +182,8 @@ class MockTeams:
             if not rest and method == "GET":
                 top = int(q.get("$top", ["20"])[0])
                 return 200, {"value": [dict(r, replies=list(r["replies"])) for r in reversed(self.roots)][:top]}
-            body = json.loads(raw)["body"] if raw else {}
+            data = json.loads(raw) if raw else {}
+            body = data.get("body", {})
             if not rest and method == "POST":
                 m = self.message(body["content"], user=OWNER, html=body.get("contentType") == "html")
                 self.roots.append(dict(m, replies=[]))
@@ -190,6 +191,13 @@ class MockTeams:
             root = next((r for r in self.roots if r["id"] == rest[0]), None)
             if not root:
                 return 404, {"error": "no message " + rest[0]}
+            if rest[-1] == "setReaction" and method == "POST":
+                # like Graph: the root (messages/ID) or a reply (messages/ID/replies/ID), answering 204
+                target = root if len(rest) == 2 else next((m for m in root["replies"] if rest[1:3] == ["replies", m["id"]]), None)
+                if not target or len(rest) not in (2, 4):
+                    return 404, {"error": "no message " + "/".join(rest)}
+                target["reactions"].append({"reactionType": data["reactionType"], "user": {"user": {"id": OWNER}}})
+                return 204, None
             if rest[1:] == ["replies"] and method == "GET":
                 return 200, {"value": list(reversed(root["replies"]))[:int(q.get("$top", ["50"])[0])]}
             if rest[1:] == ["replies"] and method == "POST":
