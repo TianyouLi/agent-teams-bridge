@@ -1,0 +1,343 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="2010" viewBox="0 0 1500 2010" font-family="Noto Sans, DejaVu Sans, Helvetica, Arial, sans-serif"><defs><marker id="a_444" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker><marker id="s_444" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#444"/></marker><marker id="a_1f6feb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f6feb"/></marker><marker id="s_1f6feb" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#1f6feb"/></marker><marker id="a_cf222e" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#cf222e"/></marker><marker id="s_cf222e" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#cf222e"/></marker><marker id="a_2da44e" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2da44e"/></marker><marker id="s_2da44e" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#2da44e"/></marker><marker id="a_8250df" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8250df"/></marker><marker id="s_8250df" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#8250df"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="34.0" font-size="22" font-weight="bold" fill="#222" text-anchor="start">agent-teams-bridge: in detail</text>
+<text x="420" y="34.0" font-size="12" font-weight="normal" fill="#555" text-anchor="start">Everything is outbound HTTPS polling from your machine: nothing has to reach it from outside, and it works behind a proxy.</text>
+<rect x="20" y="56" width="900" height="1035" rx="14" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="36" y="80.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">Your machine</text>
+<text x="150" y="80.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">(each machine runs its own bridge and knows nothing of the others; the channel is all they share)</text>
+<rect x="52" y="102" width="430" height="268" rx="10" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
+<rect x="40" y="94" width="430" height="268" rx="10" fill="#fff8e6" stroke="#d4a72c" stroke-width="2"/>
+<text x="54" y="116.0" font-size="14" font-weight="bold" fill="#222" text-anchor="start">Claude Code session (terminal)</text>
+<text x="54" y="133.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">several per machine, each with its own Teams thread and away mode</text>
+<rect x="54" y="146" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="162.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: Stop</text>
+<text x="64" y="177.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">asyncRewake, 7-day timeout: runs in the background, the terminal stays free</text>
+<rect x="54" y="190" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="206.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: PermissionRequest</text>
+<text x="64" y="221.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">AskUserQuestion and permissions, next to the terminal dialog</text>
+<rect x="54" y="234" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="250.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: UserPromptSubmit</text>
+<text x="64" y="265.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">you typed: that is /back for this session, the turn moves on</text>
+<rect x="54" y="278" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="294.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: SessionEnd</text>
+<text x="64" y="309.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">the session's listeners quit; the watcher takes over</text>
+<text x="54" y="342.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start" font-style="italic">teams_bridge/claude/  — the agent adapter: hooks, transcript, install, claude -p --resume</text>
+<rect x="500" y="94" width="400" height="120" rx="10" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
+<text x="510" y="114.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">You at the terminal</text>
+<text x="510" y="135.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">/away: away now · /away N: after N minutes of waiting</text>
+<text x="510" y="151.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">/away off: never by itself · /back (or just type): back</text>
+<text x="510" y="166.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">teams-bridge status · setup · login · install · uninstall · test ·</text>
+<text x="510" y="182.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">away default N</text>
+<rect x="500" y="230" width="400" height="132" rx="10" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
+<text x="510" y="250.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">Headless Claude (claude -p, Agent SDK)</text>
+<text x="510" y="271.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Left alone by the hooks: nobody waits at a terminal there</text>
+<text x="510" y="287.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">(CLAUDE_CODE_ENTRYPOINT=sdk-…).</text>
+<text x="510" y="302.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Exception: the watcher's own runs (TEAMS_BRIDGE_RESUMED=&lt;session&gt;) still</text>
+<text x="510" y="318.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">bring their permission requests to Teams.</text>
+<rect x="40" y="412" width="868" height="600" rx="12" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+<text x="54" y="434.0" font-size="14" font-weight="bold" fill="#0b3d91" text-anchor="start">Bridge core — teams_bridge/  (does not depend on the agent)</text>
+<rect x="56" y="450" width="270" height="196" rx="10" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="66" y="470.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">listener.py</text>
+<text x="66" y="491.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">One per waiting session, in the background.</text>
+<text x="66" y="507.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Posts what the session waits for — only</text>
+<text x="66" y="522.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">while it is away.</text>
+<text x="66" y="538.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Hands your reply to exactly one listener</text>
+<text x="66" y="553.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">(session lock, by message id); a pending</text>
+<text x="66" y="569.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">question or permission gets it first.</text>
+<text x="66" y="584.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Quits when: the turn moves on · the session</text>
+<text x="66" y="600.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">ends · Claude's pid is gone · the dialog was</text>
+<text x="66" y="615.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">answered at the terminal · 7 days ·</text>
+<text x="66" y="631.3" font-size="11" font-weight="normal" fill="#333" text-anchor="start">uninstall.</text>
+<rect x="340" y="450" width="268" height="196" rx="10" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="350" y="470.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">away.py — per session</text>
+<text x="350" y="491.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">back ──▶ away:  waited 10 min</text>
+<text x="350" y="507.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">(away_after_minutes) · /away · /unmute</text>
+<text x="350" y="522.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">away ──▶ back:  typing · /back · /mute</text>
+<text x="350" y="538.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">(mute: also no 10-minute rule)</text>
+<text x="350" y="553.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">What changes in the thread is told there.</text>
+<text x="350" y="569.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Terminal and Teams times are put on one</text>
+<text x="350" y="584.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">scale: Teams message ids are server times</text>
+<text x="350" y="600.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">(ms); the machine's clock is corrected from</text>
+<text x="350" y="615.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Graph's Date headers.</text>
+<rect x="622" y="450" width="272" height="196" rx="10" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="632" y="470.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">teams.py · graph.py</text>
+<text x="632" y="491.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Reads the channel's 50 newest posts with</text>
+<text x="632" y="507.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">replies — once per machine for all sessions</text>
+<text x="632" y="522.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">(channel.json cache + lock): every 8 s while</text>
+<text x="632" y="538.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">a session is away, else 30 s; waits out</text>
+<text x="632" y="553.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">throttling (429).</text>
+<text x="632" y="569.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Posts through the webhook; falls back to</text>
+<text x="632" y="584.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Graph (as you).</text>
+<text x="632" y="600.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Only your own account's messages count.</text>
+<text x="632" y="615.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Login: device code, refresh token; scope</text>
+<text x="632" y="631.3" font-size="11" font-weight="normal" fill="#333" text-anchor="start">.default.</text>
+<rect x="56" y="660" width="270" height="178" rx="10" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="66" y="680.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">sessions/&lt;id&gt;.json</text>
+<text x="66" y="701.5" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Per session, under a lock shared by its hook</text>
+<text x="66" y="717.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">processes:</text>
+<text x="66" y="732.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">turn · last handled message id · current</text>
+<text x="66" y="748.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">post (root, hour) · away state + delay ·</text>
+<text x="66" y="763.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">announced state · pending request · pid +</text>
+<text x="66" y="779.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">when · cwd · permission mode · ended +</text>
+<text x="66" y="794.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">reason.</text>
+<rect x="340" y="660" width="268" height="178" rx="10" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="350" y="680.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">watch.py — the watcher</text>
+<text x="350" y="701.5" font-size="11" font-weight="normal" fill="#333" text-anchor="start">One per machine; exits when nothing is left</text>
+<text x="350" y="717.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">to watch.</text>
+<text x="350" y="732.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Ended sessions with a thread (7 days after</text>
+<text x="350" y="748.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">their last activity): says “⚠️ This session</text>
+<text x="350" y="763.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">ended” if it was away; your reply ▶ claude</text>
+<text x="350" y="779.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">-p --resume in its directory and permission</text>
+<text x="350" y="794.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">mode, through your login shell; posts the</text>
+<text x="350" y="810.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">answer.</text>
+<rect x="622" y="660" width="272" height="178" rx="10" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="632" y="680.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">autostart.py</text>
+<text x="632" y="701.5" font-size="11" font-weight="normal" fill="#333" text-anchor="start">install adds a boot entry, as you, no admin:</text>
+<text x="632" y="717.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">@reboot crontab line (Linux) · LaunchAgent</text>
+<text x="632" y="732.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">(macOS) · Startup folder (Windows).</text>
+<text x="632" y="748.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">It starts the watcher, for sessions that</text>
+<text x="632" y="763.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">ended with the reboot.</text>
+<rect x="56" y="852" width="838" height="74" rx="8" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="68" y="872.0" font-size="12" font-weight="bold" fill="#0b3d91" text-anchor="start">Files</text>
+<text x="68" y="890.0" font-size="11" font-weight="normal" fill="#333" text-anchor="start">~/.config/agent-teams-bridge/config.json — team, channel, webhook link (a secret), away_after_minutes, poll intervals; mode 0600</text>
+<text x="68" y="906.0" font-size="11" font-weight="normal" fill="#333" text-anchor="start">~/.cache/agent-teams-bridge/ — token.json (0600), sessions/, channel.json, clock.json, answered.json, watch.json, bridge.log</text>
+<text x="56" y="952.0" font-size="11" font-weight="normal" fill="#0b3d91" text-anchor="start" font-style="italic">Other agents (e.g. Codex): a module like claude/__init__.py (program, environment, headless resume) + hooks that call listener.listen(); listed in agents.py.</text>
+<text x="56" y="972.0" font-size="11" font-weight="normal" fill="#0b3d91" text-anchor="start" font-style="italic">Errors are logged and never break the session: the agent carries on as if the bridge were not there.</text>
+<rect x="960" y="56" width="300" height="600" rx="14" fill="#f3f0ff" stroke="#8250df" stroke-width="2"/>
+<text x="976" y="80.0" font-size="15" font-weight="bold" fill="#4b2a99" text-anchor="start">Microsoft 365</text>
+<rect x="976" y="96" width="268" height="118" rx="10" fill="#ffffff" stroke="#8250df" stroke-width="1.5"/>
+<text x="986" y="116.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">Microsoft Graph</text>
+<text x="986" y="137.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">GET …/channels/{id}/messages?$top=50&amp;$expand</text>
+<text x="986" y="153.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">=replies</text>
+<text x="986" y="168.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">POST a reply as you (fallback: arrives</text>
+<text x="986" y="184.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">without a notification)</text>
+<rect x="976" y="236" width="268" height="148" rx="10" fill="#ffffff" stroke="#8250df" stroke-width="1.5"/>
+<text x="986" y="256.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">Workflows webhook</text>
+<text x="986" y="277.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">POST {"thread": "cc-1234abcd-1207-15]",</text>
+<text x="986" y="293.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">card}</text>
+<text x="986" y="308.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Finds the recent post with that key and hour</text>
+<text x="986" y="324.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">and replies to it; empty: a new post.</text>
+<text x="986" y="339.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Posts as Flow bot, so your phone is</text>
+<text x="986" y="355.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">notified.  (docs/teams-workflow.md)</text>
+<rect x="976" y="410" width="268" height="230" rx="10" fill="#ffffff" stroke="#8250df" stroke-width="1.5"/>
+<text x="986" y="430.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">Private channel</text>
+<text x="986" y="451.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">A post when a session goes away (≤ 1 an</text>
+<text x="986" y="467.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">hour):</text>
+<text x="986" y="482.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">[claude myhost · myproject ·</text>
+<text x="986" y="498.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">cc-1234abcd-1207-15]</text>
+<text x="986" y="513.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">🤖 Claude finished its turn …</text>
+<text x="986" y="529.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">❓ Claude asks … / 🔐 Allow Bash?</text>
+<text x="986" y="544.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">🔕 stopped posting · ⚠️ ended</text>
+<text x="986" y="560.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start"></text>
+<text x="986" y="575.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">/sessions as a new post: each machine with a</text>
+<text x="986" y="591.3" font-size="11" font-weight="normal" fill="#333" text-anchor="start">waiting or ended session replies.</text>
+<rect x="1290" y="300" width="190" height="300" rx="14" fill="#effaf1" stroke="#2da44e" stroke-width="2"/>
+<text x="1304" y="324.0" font-size="14" font-weight="bold" fill="#116329" text-anchor="start">You, on the phone</text>
+<text x="1304" y="346.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">Reply in a session's thread:</text>
+<text x="1304" y="363.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">• anything: the next prompt</text>
+<text x="1304" y="380.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">• 2 · 1,3 · words: answers</text>
+<text x="1304" y="397.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">• y · n reason: permission</text>
+<text x="1304" y="414.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">• /mute · /unmute</text>
+<text x="1304" y="431.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start"></text>
+<text x="1304" y="448.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">New post in the channel:</text>
+<text x="1304" y="465.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">• /sessions</text>
+<text x="1304" y="482.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start"></text>
+<text x="1304" y="499.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">In a thread of an ended</text>
+<text x="1304" y="516.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">session: your reply</text>
+<text x="1304" y="533.0" font-size="11" font-weight="normal" fill="#1a4d2e" text-anchor="start">continues it headless.</text>
+<path d="M 110 322 L 110 450" fill="none" stroke="#1f6feb" stroke-width="1.8" marker-end="url(#a_1f6feb)"/>
+<circle cx="124" cy="392" r="11" fill="#1f6feb"/>
+<text x="124" y="396" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+<text x="140" y="396.0" font-size="11" font-weight="normal" fill="#1b3a6b" text-anchor="start">Stop starts a listener</text>
+<path d="M 300 450 L 300 322" fill="none" stroke="#2da44e" stroke-width="1.8" marker-end="url(#a_2da44e)"/>
+<circle cx="314" cy="392" r="11" fill="#2da44e"/>
+<text x="314" y="396" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+<text x="330" y="396.0" font-size="11" font-weight="normal" fill="#1b3a6b" text-anchor="start">your reply wakes it</text>
+<path d="M 894 490 L 930 490 L 930 160 L 976 160" fill="none" stroke="#8250df" stroke-width="1.8" marker-end="url(#a_8250df)"/>
+<circle cx="930" cy="420" r="11" fill="#8250df"/>
+<text x="930" y="424" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+<path d="M 894 580 L 945 580 L 945 300 L 976 300" fill="none" stroke="#cf222e" stroke-width="1.8" marker-end="url(#a_cf222e)"/>
+<circle cx="945" cy="540" r="11" fill="#cf222e"/>
+<text x="945" y="544" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+<path d="M 1110 384 L 1110 410" fill="none" stroke="#cf222e" stroke-width="1.8" marker-end="url(#a_cf222e)"/>
+<path d="M 1244 470 L 1290 470" fill="none" stroke="#2da44e" stroke-width="1.8" marker-end="url(#a_2da44e)" marker-start="url(#s_2da44e)"/>
+<circle cx="1266" cy="452" r="11" fill="#2da44e"/>
+<text x="1266" y="456" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+<path d="M 1244 440 L 1252 440 L 1252 150 L 1244 150" fill="none" stroke="#8250df" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a_8250df)"/>
+<path d="M 456 253 L 482 253 L 482 450" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a_444)"/>
+<path d="M 456 297 L 490 297 L 490 404 L 615 404 L 615 730 L 608 730" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a_444)"/>
+<path d="M 622 790 L 608 790" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a_444)"/>
+<rect x="960" y="676" width="520" height="415" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="976" y="700.0" font-size="14" font-weight="bold" fill="#222" text-anchor="start">The main loop</text>
+<circle cx="990" cy="723" r="11" fill="#1f6feb"/>
+<text x="990" y="727" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+<text x="1010" y="727.0" font-size="11" font-weight="normal" fill="#333" text-anchor="start">The turn ends. The Stop hook (asyncRewake) starts a listener in the</text>
+<text x="1010" y="742.5" font-size="11" font-weight="normal" fill="#333" text-anchor="start">background; the terminal stays free, and whichever answers first wins:</text>
+<text x="1010" y="758.0" font-size="11" font-weight="normal" fill="#333" text-anchor="start">you at the terminal, or you in Teams.</text>
+<circle cx="990" cy="780" r="11" fill="#8250df"/>
+<text x="990" y="784" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+<text x="1010" y="784.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">The listener reads the channel through Graph (one shared read per</text>
+<text x="1010" y="800.1" font-size="11" font-weight="normal" fill="#333" text-anchor="start">machine). It sees the session's thread by its key cc-…, your commands</text>
+<text x="1010" y="815.6" font-size="11" font-weight="normal" fill="#333" text-anchor="start">there, and your replies.</text>
+<circle cx="990" cy="838" r="11" fill="#cf222e"/>
+<text x="990" y="842" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+<text x="1010" y="842.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">While the session is away (it waited 10 minutes, or /away), it posts</text>
+<text x="1010" y="857.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">what it waits for: Claude's last reply, a question, or a permission —</text>
+<text x="1010" y="873.2" font-size="11" font-weight="normal" fill="#333" text-anchor="start">through the webhook.</text>
+<circle cx="990" cy="895" r="11" fill="#2da44e"/>
+<text x="990" y="899" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+<text x="1010" y="899.7" font-size="11" font-weight="normal" fill="#333" text-anchor="start">Teams notifies your phone; you reply in the thread.</text>
+<circle cx="990" cy="922" r="11" fill="#2da44e"/>
+<text x="990" y="926" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+<text x="1010" y="926.3" font-size="11" font-weight="normal" fill="#333" text-anchor="start">The next read finds your reply; the listener exits with code 2 and</text>
+<text x="1010" y="941.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">your text on stderr, which wakes the idle session with it (for a</text>
+<text x="1010" y="957.3" font-size="11" font-weight="normal" fill="#333" text-anchor="start">question or permission: the hook's decision).</text>
+<text x="976" y="986.8" font-size="12" font-weight="bold" fill="#222" text-anchor="start">Also</text>
+<text x="976" y="1004.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">• Typing at the terminal (UserPromptSubmit) is /back for that session: it stops</text>
+<text x="976" y="1020.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">posting and says so.</text>
+<text x="976" y="1036.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">• When a session ends or its Claude process is gone, the watcher takes over its</text>
+<text x="976" y="1052.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">thread (dashed).</text>
+<text x="976" y="1068.8" font-size="11" font-weight="normal" fill="#333" text-anchor="start">• Several sessions: each listener only takes replies in its own thread.</text>
+<rect x="20" y="1130" width="1460" height="490" rx="14" fill="#fbfbfb" stroke="#57606a" stroke-width="2"/>
+<text x="36" y="1156.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">Processes on one machine: who starts whom, and how long each lives</text>
+<text x="560" y="1156.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">No daemon, no sockets, no IPC: short-lived processes that sleep between reads and meet only in files, under locks.</text>
+<rect x="40" y="1174" width="520" height="300" rx="10" fill="#fff8e6" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="52" y="1194.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">Terminal 1 ▸ claude   (interactive; its pid = CLAUDE_PID)</text>
+<text x="52" y="1210.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">Claude Code runs every hook as a child: sh -c '… teams-bridge hook' ▸ python3</text>
+<rect x="54" y="1222" width="492" height="56" rx="7" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="62" y="1238.0" font-size="11" font-weight="bold" fill="#222" text-anchor="start">hook Stop  (asyncRewake) = the end-of-turn listener</text>
+<text x="62" y="1253.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">runs in the background while the session is idle; posts while away, polls the thread;</text>
+<text x="62" y="1267.2" font-size="10" font-weight="normal" fill="#444" text-anchor="start">exit 2 + your text wakes the session</text>
+<text x="538" y="1238.0" font-size="10" font-weight="bold" fill="#9a6700" text-anchor="end">≤ 7 days</text>
+<rect x="54" y="1284" width="492" height="56" rx="7" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="62" y="1300.0" font-size="11" font-weight="bold" fill="#222" text-anchor="start">hook PermissionRequest = the dialog listener</text>
+<text x="62" y="1315.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">while a question or permission dialog is open (Claude waits for it next to the terminal</text>
+<text x="62" y="1329.2" font-size="10" font-weight="normal" fill="#444" text-anchor="start">dialog); prints the decision</text>
+<text x="538" y="1300.0" font-size="10" font-weight="bold" fill="#9a6700" text-anchor="end">≤ 7 days</text>
+<rect x="54" y="1346" width="240" height="48" rx="7" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="62" y="1362.0" font-size="11" font-weight="bold" fill="#222" text-anchor="start">hook UserPromptSubmit</text>
+<text x="62" y="1377.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">turn + 1, /back; then exits</text>
+<text x="286" y="1362.0" font-size="10" font-weight="bold" fill="#9a6700" text-anchor="end">≤ 10 s</text>
+<rect x="306" y="1346" width="240" height="48" rx="7" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="314" y="1362.0" font-size="11" font-weight="bold" fill="#222" text-anchor="start">hook SessionEnd</text>
+<text x="314" y="1377.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">ended + reason; starts the watcher</text>
+<text x="538" y="1362.0" font-size="10" font-weight="bold" fill="#9a6700" text-anchor="end">≤ 5 s</text>
+<text x="54" y="1418.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">A listener quits by itself when: its turn is over (turn counter), the session ended, its parent</text>
+<text x="54" y="1432.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">changed or CLAUDE_PID is gone (crash, kill: then it starts the watcher), the dialog was answered</text>
+<text x="54" y="1446.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">at the terminal (transcript), 7 days passed, or after uninstall.</text>
+<rect x="40" y="1486" width="520" height="62" rx="10" fill="#fff8e6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="52" y="1506.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">Terminal 2 ▸ claude …   Terminal 3 ▸ claude …</text>
+<text x="52" y="1524.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">Each session has the same hook processes of its own, its own sessions/&lt;id&gt;.json and its own thread.</text>
+<text x="52" y="1538.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">Sessions never talk to each other.</text>
+<text x="40" y="1576.0" font-size="10" font-weight="normal" fill="#555" text-anchor="start" font-style="italic">Headless claude -p / Agent SDK started by you: hooks return at once (no processes stay).</text>
+<rect x="590" y="1174" width="300" height="374" rx="10" fill="#eef4ff" stroke="#1f6feb" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="602" y="1194.0" font-size="12" font-weight="bold" fill="#0b3d91" text-anchor="start">Shared files (~/.cache/agent-teams-bridge)</text>
+<text x="602" y="1214.0" font-size="11" font-weight="bold" fill="#0b3d91" text-anchor="start">sessions/&lt;id&gt;.json + .lock</text>
+<text x="602" y="1228.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">one per session: turn, away, pending dialog, pid …</text>
+<text x="602" y="1242.2" font-size="10" font-weight="normal" fill="#333" text-anchor="start">every hook of the session reads and writes it</text>
+<text x="602" y="1256.3" font-size="10" font-weight="normal" fill="#333" text-anchor="start">under its lock</text>
+<text x="602" y="1278.5" font-size="11" font-weight="bold" fill="#0b3d91" text-anchor="start">channel.json + .lock</text>
+<text x="602" y="1292.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">the latest read of the channel: whoever finds it</text>
+<text x="602" y="1306.7" font-size="10" font-weight="normal" fill="#333" text-anchor="start">older than the poll interval reads Graph; everyone</text>
+<text x="602" y="1320.9" font-size="10" font-weight="normal" fill="#333" text-anchor="start">else uses it. One read per machine, however many</text>
+<text x="602" y="1335.1" font-size="10" font-weight="normal" fill="#333" text-anchor="start">listeners</text>
+<text x="602" y="1357.2" font-size="11" font-weight="bold" fill="#0b3d91" text-anchor="start">answered.json + .lock</text>
+<text x="602" y="1371.2" font-size="10" font-weight="normal" fill="#333" text-anchor="start">/sessions posts this machine answered (a reply</text>
+<text x="602" y="1385.4" font-size="10" font-weight="normal" fill="#333" text-anchor="start">goes to one listener: sessions/&lt;id&gt;.json)</text>
+<text x="602" y="1407.6" font-size="11" font-weight="bold" fill="#0b3d91" text-anchor="start">watch.json + .lock</text>
+<text x="602" y="1421.6" font-size="10" font-weight="normal" fill="#333" text-anchor="start">the watcher's pid: at most one watcher per machine</text>
+<text x="602" y="1443.8" font-size="11" font-weight="bold" fill="#0b3d91" text-anchor="start">token.json · clock.json</text>
+<text x="602" y="1457.8" font-size="10" font-weight="normal" fill="#333" text-anchor="start">login (refreshed under a lock) · server clock</text>
+<text x="602" y="1471.9" font-size="10" font-weight="normal" fill="#333" text-anchor="start">offset</text>
+<rect x="920" y="1174" width="540" height="374" rx="10" fill="#f3f0ff" stroke="#8250df" stroke-width="1.5"/>
+<text x="932" y="1194.0" font-size="12" font-weight="bold" fill="#4b2a99" text-anchor="start">teams-bridge watch  (the watcher: 0 or 1 per machine)</text>
+<text x="932" y="1210.0" font-size="10" font-weight="normal" fill="#4b2a99" text-anchor="start">Detached: own process session, no terminal, survives the hook and the session that started it.</text>
+<text x="932" y="1230.0" font-size="11" font-weight="bold" fill="#333" text-anchor="start">Started by (whoever first sees an ended session; watch.json keeps it to one):</text>
+<text x="942" y="1246.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• the SessionEnd hook   • a listener whose claude died   • a Stop hook (another session crashed)</text>
+<text x="942" y="1260.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• at boot: @reboot crontab line / LaunchAgent / Startup folder</text>
+<text x="932" y="1286.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">Loop: every 8 s or 30 s, reads the channel (same cache), looks at the threads of ended sessions;</text>
+<text x="932" y="1300.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">exits when none is left (7 days after a session's last activity) or after uninstall.</text>
+<rect x="934" y="1316" width="512" height="50" rx="7" fill="#ffffff" stroke="#8250df" stroke-width="1.5"/>
+<text x="942" y="1332.0" font-size="11" font-weight="bold" fill="#222" text-anchor="start">one thread per reply being handled  (the watcher's only threads)</text>
+<text x="942" y="1347.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">posts “▶️ Continuing …”, waits for the child below, posts its answer; the main loop keeps</text>
+<text x="942" y="1361.2" font-size="10" font-weight="normal" fill="#444" text-anchor="start">polling</text>
+<rect x="954" y="1374" width="492" height="50" rx="7" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="962" y="1390.0" font-size="11" font-weight="bold" fill="#222" text-anchor="start">login shell -lic 'claude …' ▸ claude -p --resume &lt;id&gt; -- &lt;your reply&gt;</text>
+<text x="962" y="1405.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">headless, in the session's directory and mode; one turn, then it exits.</text>
+<text x="962" y="1419.2" font-size="10" font-weight="normal" fill="#444" text-anchor="start">TEAMS_BRIDGE_RESUMED=&lt;id&gt;</text>
+<text x="1438" y="1390.0" font-size="10" font-weight="bold" fill="#9a6700" text-anchor="end">one turn</text>
+<rect x="974" y="1432" width="472" height="50" rx="7" fill="#ffffff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="982" y="1448.0" font-size="11" font-weight="bold" fill="#222" text-anchor="start">its hook PermissionRequest = a dialog listener</text>
+<text x="982" y="1463.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">the only hook that works headless, and only in the watcher's runs: asks in the</text>
+<text x="982" y="1477.2" font-size="10" font-weight="normal" fill="#444" text-anchor="start">thread, y / n</text>
+<text x="1438" y="1448.0" font-size="10" font-weight="bold" fill="#9a6700" text-anchor="end">≤ the turn</text>
+<text x="932" y="1502.0" font-size="10" font-weight="normal" fill="#4b2a99" text-anchor="start">Another reply in the thread: another turn, another claude -p. claude --resume &lt;id&gt; at a terminal</text>
+<text x="932" y="1516.0" font-size="10" font-weight="normal" fill="#4b2a99" text-anchor="start">makes it an interactive session again (Terminal 1 above), and the watcher lets it go.</text>
+<path d="M 560 1250 L 590 1250" fill="none" stroke="#1f6feb" stroke-width="1.8" marker-end="url(#a_1f6feb)" marker-start="url(#s_1f6feb)"/>
+<path d="M 920 1250 L 890 1250" fill="none" stroke="#1f6feb" stroke-width="1.8" marker-end="url(#a_1f6feb)"/>
+<path d="M 546 1370 L 575 1370 L 575 1560 L 905 1560 L 905 1240 L 920 1240" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a_444)"/>
+<text x="740" y="1576.0" font-size="10" font-weight="normal" fill="#444" text-anchor="middle">SessionEnd, or a listener whose claude died: starts the watcher (detached)</text>
+<text x="36" y="1596.0" font-size="11" font-weight="bold" fill="#333" text-anchor="start">How many: per session at most one listener per wait (end of turn, or an open dialog), plus a few-second hook when you type or quit · per machine 0–1 watcher, plus one claude -p per reply it is handling · nothing at all while no session waits and nothing ended.</text>
+<rect x="20" y="1640" width="1460" height="350" rx="14" fill="#fbfbfb" stroke="#57606a" stroke-width="2"/>
+<text x="36" y="1666.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">Dependencies: what each part needs, and what happens without it</text>
+<text x="560" y="1666.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">No pip packages, no daemon of its own, no administrator. Only outbound HTTPS.</text>
+<rect x="36" y="1684" width="340" height="196" rx="10" fill="#eef4ff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="46" y="1704.0" font-size="12" font-weight="bold" fill="#222" text-anchor="start">Python 3.8+, standard library only</text>
+<text x="46" y="1722.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• pyproject: dependencies = [] (nothing to pip install)</text>
+<text x="46" y="1738.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• urllib: HTTPS to Graph, login and the webhook; follows</text>
+<text x="46" y="1752.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">HTTPS_PROXY / no_proxy</text>
+<text x="46" y="1768.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• threading: only in the watcher (one per reply)</text>
+<text x="46" y="1785.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• lock files: os.open(O_CREAT|O_EXCL) naming the holder's</text>
+<text x="46" y="1798.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">pid: a killed holder's lock is taken over at once</text>
+<text x="46" y="1815.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• Windows: ctypes kernel32 (is a pid alive) · POSIX: pwd</text>
+<text x="46" y="1828.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">(your login shell)</text>
+<text x="46" y="1845.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• boot time (/proc/stat · sysctl · GetTickCount64): a pid</text>
+<text x="46" y="1858.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">recorded before the last start is gone; Linux also checks</text>
+<text x="46" y="1872.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">/proc/&lt;pid&gt;/cmdline</text>
+<rect x="36" y="1888" width="340" height="52" rx="8" fill="#fffbe6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="46" y="1904.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">The hooks run this exact Python (python3 -I path): after a</text>
+<text x="46" y="1917.5" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">new Python, run install again; status warns.</text>
+<rect x="398" y="1684" width="340" height="196" rx="10" fill="#fff8e6" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="408" y="1704.0" font-size="12" font-weight="bold" fill="#222" text-anchor="start">Claude Code (the agent)</text>
+<text x="408" y="1722.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• hooks: Stop with asyncRewake · PermissionRequest ·</text>
+<text x="408" y="1735.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">UserPromptSubmit · SessionEnd</text>
+<text x="408" y="1752.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• hook input: session_id, cwd, permission_mode,</text>
+<text x="408" y="1765.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">transcript_path, last_assistant_message</text>
+<text x="408" y="1782.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• variables: CLAUDE_PID · CLAUDE_CODE_ENTRYPOINT ·</text>
+<text x="408" y="1795.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">CLAUDE_CODE_SESSION_ID</text>
+<text x="408" y="1812.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• claude -p --resume … --output-format json, on PATH of your</text>
+<text x="408" y="1825.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">login shell</text>
+<text x="408" y="1842.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• ~/.claude/settings.json (hooks) · ~/.claude/commands</text>
+<text x="408" y="1855.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">(/away, /back)</text>
+<text x="408" y="1872.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• any login: Claude.ai, Console, Bedrock, Vertex</text>
+<rect x="398" y="1888" width="340" height="52" rx="8" fill="#fffbe6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="408" y="1904.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">Everything Claude-specific is in teams_bridge/claude/;</text>
+<text x="408" y="1917.5" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">another agent brings its own.</text>
+<rect x="760" y="1684" width="340" height="196" rx="10" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/>
+<text x="770" y="1704.0" font-size="12" font-weight="bold" fill="#222" text-anchor="start">The operating system</text>
+<text x="770" y="1722.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• boot start: crontab + a running cron (Linux) · LaunchAgent</text>
+<text x="770" y="1735.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">(macOS) · Startup folder (Windows)</text>
+<text x="770" y="1752.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• your login shell (sh-like): &lt;shell&gt; -lic 'claude …' sets</text>
+<text x="770" y="1765.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">up PATH, wrappers, the agent's login</text>
+<text x="770" y="1782.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• detached processes: start_new_session / DETACHED_PROCESS</text>
+<text x="770" y="1798.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• a writable home: ~/.config and ~/.cache (or</text>
+<text x="770" y="1812.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">TEAMS_BRIDGE_CONFIG / _STATE)</text>
+<rect x="760" y="1888" width="340" height="52" rx="8" fill="#fffbe6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="770" y="1904.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">No crontab: no start at boot; sessions ended by a reboot are</text>
+<text x="770" y="1917.5" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">watched again as soon as any session's Stop hook runs.</text>
+<text x="770" y="1931.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">"shell": "none" runs claude without the login shell.</text>
+<rect x="1122" y="1684" width="340" height="196" rx="10" fill="#f3f0ff" stroke="#8250df" stroke-width="1.5"/>
+<text x="1132" y="1704.0" font-size="12" font-weight="bold" fill="#222" text-anchor="start">Microsoft 365</text>
+<text x="1132" y="1722.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• Entra ID: device-code login, public client (Graph Command</text>
+<text x="1132" y="1735.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">Line Tools, or client_id of your own app); your tenant must</text>
+<text x="1132" y="1749.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">allow it</text>
+<text x="1132" y="1765.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• delegated: ChannelMessage.Read.All, ChannelMessage.Send (+</text>
+<text x="1132" y="1779.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">Team/Channel.ReadBasic.All for setup)</text>
+<text x="1132" y="1795.5" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• Teams: a private channel with the Threads layout</text>
+<text x="1132" y="1812.0" font-size="10" font-weight="normal" fill="#333" text-anchor="start">• Workflows (Power Automate) webhook: optional</text>
+<rect x="1122" y="1888" width="340" height="52" rx="8" fill="#fffbe6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1132" y="1904.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">No webhook: it posts as you, without a phone notification.</text>
+<text x="1132" y="1917.5" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">Login expired (~90 days unused): with a webhook the thread</text>
+<text x="1132" y="1931.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start">says so; run teams-bridge login.</text>
+<text x="36" y="1966.0" font-size="11" font-weight="bold" fill="#333" text-anchor="start">Install and development only: git · pipx + setuptools ≥ 61 (only for pipx install) · tests: unittest + tests/mock_teams.py (standard library, no network) · CI: Python 3.8 and 3.13 on Linux, macOS, Windows · the diagrams: tools/architecture.py, tools/architecture_details.py</text>
+</svg>

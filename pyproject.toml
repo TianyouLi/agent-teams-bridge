@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-teams-bridge"
+version = "0.6.0"
+description = "Answer your coding agent sessions (Claude Code, ...) from Microsoft Teams, e.g. on your phone"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/TianyouLi/agent-teams-bridge"
+
+[project.scripts]
+teams-bridge = "teams_bridge.cli:main"
+
+[tool.setuptools]
+packages = ["teams_bridge", "teams_bridge.claude"]

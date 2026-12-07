@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" font-family="Noto Sans, DejaVu Sans, Helvetica, Arial, sans-serif"><defs><marker id="a_444" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444"/></marker><marker id="s_444" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#444"/></marker><marker id="a_1f6feb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f6feb"/></marker><marker id="s_1f6feb" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#1f6feb"/></marker><marker id="a_cf222e" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#cf222e"/></marker><marker id="s_cf222e" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#cf222e"/></marker><marker id="a_2da44e" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2da44e"/></marker><marker id="s_2da44e" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#2da44e"/></marker><marker id="a_8250df" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#8250df"/></marker><marker id="s_8250df" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="#8250df"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="24" y="38.0" font-size="22" font-weight="bold" fill="#222" text-anchor="start">agent-teams-bridge: how it works</text>
+<text x="24" y="60.0" font-size="13" font-weight="normal" fill="#555" text-anchor="start">Answer a waiting coding-agent session from Teams, e.g. on your phone.</text>
+<rect x="20" y="80" width="330" height="450" rx="14" fill="#f6f8fa" stroke="#57606a" stroke-width="2"/>
+<text x="36" y="104.0" font-size="14" font-weight="bold" fill="#57606a" text-anchor="start">Your machine</text>
+<rect x="40" y="118" width="290" height="96" rx="10" fill="#fff8e6" stroke="#d4a72c" stroke-width="2"/>
+<text x="54" y="144.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">Claude Code session</text>
+<text x="54" y="166.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">in a terminal; several per machine</text>
+<rect x="40" y="290" width="290" height="100" rx="10" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+<text x="54" y="316.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">Listener</text>
+<text x="54" y="338.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">runs while the session waits for you; stops</text>
+<text x="54" y="355.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">once it is answered</text>
+<rect x="40" y="418" width="290" height="96" rx="10" fill="#f3f0ff" stroke="#8250df" stroke-width="2"/>
+<text x="54" y="444.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">Watcher</text>
+<text x="54" y="466.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">one per machine; looks after sessions that</text>
+<text x="54" y="483.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">ended (crash, kill, reboot)</text>
+<path d="M 90 214 L 90 290" fill="none" stroke="#1f6feb" stroke-width="1.8" marker-end="url(#a_1f6feb)"/>
+<circle cx="90" cy="250" r="11" fill="#1f6feb"/>
+<text x="90" y="254" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">1</text>
+<text x="108" y="254.0" font-size="12" font-weight="normal" fill="#222" text-anchor="start">its hook starts</text>
+<text x="108" y="270.0" font-size="12" font-weight="normal" fill="#222" text-anchor="start">a listener</text>
+<path d="M 280 290 L 280 214" fill="none" stroke="#2da44e" stroke-width="1.8" marker-end="url(#a_2da44e)"/>
+<circle cx="280" cy="250" r="11" fill="#2da44e"/>
+<text x="280" y="254" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">4</text>
+<text x="262" y="254.0" font-size="12" font-weight="normal" fill="#222" text-anchor="end">your reply</text>
+<text x="262" y="270.0" font-size="12" font-weight="normal" fill="#222" text-anchor="end">wakes it</text>
+<rect x="640" y="80" width="260" height="450" rx="10" fill="#f3f0ff" stroke="#8250df" stroke-width="2"/>
+<text x="654" y="106.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">Teams channel</text>
+<text x="654" y="128.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">a post when a session goes away:</text>
+<text x="666" y="154.0" font-size="11" font-weight="normal" fill="#4b2a99" text-anchor="start">claude myhost · proj · cc-1234abcd-1207-15</text>
+<text x="666" y="172.0" font-size="11" font-weight="normal" fill="#4b2a99" text-anchor="start">🤖 Claude finished its turn:</text>
+<text x="666" y="190.0" font-size="11" font-weight="normal" fill="#4b2a99" text-anchor="start" font-style="italic">“Tests pass. Shall I open the PR?”</text>
+<text x="666" y="208.0" font-size="11" font-weight="normal" fill="#116329" text-anchor="start">you: yes, and run the benchmarks first</text>
+<rect x="654" y="140" width="232" height="100" rx="6" fill="none" stroke="#c9bdf0" stroke-width="1.5"/>
+<text x="666" y="278.0" font-size="11" font-weight="normal" fill="#4b2a99" text-anchor="start">claude otherhost · api · cc-9f3e0b21-1207-09</text>
+<text x="666" y="296.0" font-size="11" font-weight="normal" fill="#4b2a99" text-anchor="start">🔐 Allow Bash?  npm run deploy</text>
+<text x="666" y="314.0" font-size="11" font-weight="normal" fill="#116329" text-anchor="start">you: n not yet</text>
+<rect x="654" y="264" width="232" height="64" rx="6" fill="none" stroke="#c9bdf0" stroke-width="1.5"/>
+<text x="654" y="360.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">At most one new post an hour per</text>
+<text x="654" y="376.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">session; later posts reply to it.</text>
+<text x="654" y="392.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">Replies reach only the session whose</text>
+<text x="654" y="408.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">key the post carries. Only your own</text>
+<text x="654" y="424.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start">messages count.</text>
+<rect x="960" y="200" width="220" height="210" rx="10" fill="#effaf1" stroke="#2da44e" stroke-width="2"/>
+<text x="974" y="226.0" font-size="15" font-weight="bold" fill="#222" text-anchor="start">You, on the phone</text>
+<text x="974" y="248.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">reply: your next prompt, an</text>
+<text x="974" y="265.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">answer (2), or y / n</text>
+<text x="974" y="282.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">/mute · /unmute: this session</text>
+<text x="974" y="299.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">stops or starts posting</text>
+<text x="974" y="316.0" font-size="12" font-weight="normal" fill="#333" text-anchor="start">/sessions: what runs where</text>
+<path d="M 330 318 L 640 318" fill="none" stroke="#cf222e" stroke-width="1.8" marker-end="url(#a_cf222e)"/>
+<circle cx="370" cy="282" r="11" fill="#cf222e"/>
+<text x="370" y="286" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">2</text>
+<text x="388" y="286.0" font-size="12" font-weight="normal" fill="#222" text-anchor="start">it posts, once nobody answered at the</text>
+<text x="388" y="302.0" font-size="12" font-weight="normal" fill="#222" text-anchor="start">terminal for 10 minutes</text>
+<path d="M 640 362 L 330 362" fill="none" stroke="#8250df" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a_8250df)"/>
+<text x="485" y="384.0" font-size="11" font-weight="normal" fill="#4b2a99" text-anchor="middle">reads the thread every few seconds</text>
+<path d="M 900 305 L 960 305" fill="none" stroke="#2da44e" stroke-width="1.8" marker-end="url(#a_2da44e)" marker-start="url(#s_2da44e)"/>
+<circle cx="930" cy="280" r="11" fill="#2da44e"/>
+<text x="930" y="284" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">3</text>
+<text x="930" y="335.0" font-size="11" font-weight="normal" fill="#116329" text-anchor="middle">notified</text>
+<path d="M 330 466 L 640 466" fill="none" stroke="#8250df" stroke-width="1.8" marker-end="url(#a_8250df)" marker-start="url(#s_8250df)"/>
+<circle cx="370" cy="430" r="11" fill="#8250df"/>
+<text x="370" y="434" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">5</text>
+<text x="388" y="434.0" font-size="12" font-weight="normal" fill="#222" text-anchor="start">after it ended: your reply continues</text>
+<text x="388" y="450.0" font-size="12" font-weight="normal" fill="#222" text-anchor="start">it headless (claude -p --resume)</text>
+<rect x="20" y="548" width="380" height="74" rx="8" fill="#fffbe6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="32" y="568.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">Away, per session</text>
+<text x="32" y="586.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">It posts only after 10 minutes without an answer (/away N,</text>
+<text x="32" y="601.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">/away off). Typing at the terminal stops it.</text>
+<rect x="410" y="548" width="380" height="74" rx="8" fill="#fffbe6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="422" y="568.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">Nothing to open or keep running</text>
+<text x="422" y="586.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">Outbound HTTPS polling only. Processes exist only while a</text>
+<text x="422" y="601.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">session waits, or after one ended.</text>
+<rect x="800" y="548" width="380" height="74" rx="8" fill="#fffbe6" stroke="#d4a72c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="812" y="568.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">Machines are independent</text>
+<text x="812" y="586.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">Each runs its own bridge; the channel is all they share. Needs</text>
+<text x="812" y="601.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">Python 3.8+, no packages.</text>
+<text x="24" y="642.0" font-size="11" font-weight="normal" fill="#555" text-anchor="start" font-style="italic">Processes, files, dependencies: docs/architecture-details.svg</text>
+</svg>
