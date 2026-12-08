@@ -36,6 +36,11 @@ class MockTeams:
         self.requests = []
         self.refreshes = 0
         self.throttle = 0              # answer this many channel reads with 429 Too Many Requests
+        self.pending = 0               # device code login: answer "authorization_pending" this many times
+        self.login_error = None        # device code login: the error its token step ends with, e.g. expired_token
+        self.login_page = False        # the login answers 502 with a proxy's HTML page, not JSON
+        self.graph_error = None        # every Graph call answers this HTTP status
+        self.unauthorized = 0          # answer this many Graph calls with 401 (a token Graph no longer takes)
 
     # -------------------------------------------------- test helpers
     def start(self, port=0):
@@ -127,7 +132,7 @@ class MockTeams:
             code, out = self.route(method, u.path, parse_qs(u.query), raw, h.headers)
         except Exception as e:  # noqa: BLE001
             code, out = 500, {"error": repr(e)}
-        data = b"" if out is None else json.dumps(out).encode()  # (204: no body)
+        data = b"" if out is None else out if isinstance(out, bytes) else json.dumps(out).encode()  # (204: no body)
         h.send_response(code)
         if code == 429:
             h.send_header("Retry-After", "1")
@@ -137,6 +142,20 @@ class MockTeams:
         h.wfile.write(data)
 
     def route(self, method, path, q, raw, headers):
+        if path.startswith("/login/") and self.login_page:
+            return 502, b"<html><body>Bad gateway (proxy)</body></html>"
+        if path.startswith("/login/") and path.endswith("/devicecode"):
+            if "client_id=bad" in raw.decode():
+                return 400, {"error": "unauthorized_client", "error_description": "AADSTS700016: no such app"}
+            return 200, {"device_code": "dc-1", "user_code": "ABCD", "interval": 0,
+                         "message": "To sign in, open https://microsoft.com/devicelogin and enter ABCD."}
+        if path.startswith("/login/") and path.endswith("/token") and "device_code=dc-1" in raw.decode():
+            if self.pending > 0:
+                self.pending -= 1
+                return 400, {"error": "authorization_pending", "error_description": "waiting for you"}
+            if self.login_error:
+                return 400, {"error": self.login_error, "error_description": "AADSTS70020: the code expired"}
+            return 200, {"access_token": fake_token(), "refresh_token": "r-new", "expires_in": 3600}
         if path.startswith("/login/") and path.endswith("/token"):
             scopes = parse_qs(raw.decode()).get("scope", [""])[0].split()
             if any(x.endswith("Channel.ReadBasic.All") for x in scopes):  # like a tenant that did not grant it
@@ -167,6 +186,11 @@ class MockTeams:
             return 200, {"threads": [self.texts_of_root(r) for r in self.roots]}
         if not headers.get("Authorization", "").startswith("Bearer "):
             return 401, {"error": "no token"}
+        if self.graph_error:
+            return self.graph_error, {"error": {"code": "Forbidden"}}
+        if self.unauthorized > 0:
+            self.unauthorized -= 1
+            return 401, {"error": {"code": "InvalidAuthenticationToken"}}
         if path == "/v1.0/me/joinedTeams":
             return 200, {"value": [{"id": TEAM, "displayName": "Team One"}]}
         if path == "/v1.0/teams/%s/channels" % TEAM:

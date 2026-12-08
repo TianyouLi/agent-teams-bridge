@@ -82,6 +82,8 @@ def oauth(c, step, **fields):
             return json.load(e)
         except ValueError:  # not JSON, e.g. a proxy's error page
             return {"error": "http_%d" % e.code, "error_description": "HTTP %d %s" % (e.code, e.reason)}
+        finally:
+            e.close()  # (its connection)
     except (OSError, ValueError) as e:  # no network, proxy, timeout
         return {"error": "network", "error_description": "cannot reach %s: %s" % (c["login"], e)}
 
