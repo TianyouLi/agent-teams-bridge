@@ -4,3 +4,15 @@ source = teams_bridge
 parallel = true
 # the hooks, the CLI and the watcher run as processes of their own in the tests: count them too
 patch = subprocess
+# CI measures on Linux, macOS and Windows and adds them up: paths relative to the repository
+relative_files = true
+
+[paths]
+source =
+    teams_bridge/
+    */teams_bridge/
+    *\teams_bridge\
+
+[report]
+exclude_also =
+    if __name__ == .__main__.:

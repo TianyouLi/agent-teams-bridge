@@ -330,7 +330,7 @@ Coverage (needs `pip install "coverage>=7.10"`; it counts the processes the test
 python3 -m coverage run -m unittest discover -s tests && python3 -m coverage combine && python3 -m coverage report
 ```
 
-CI measures it on Linux, so code for macOS and Windows only counts as not run. The badge above
-is that number on master; the CI run's summary has it per file.
+CI measures it on Linux, macOS and Windows and adds them up, so code for one system counts once
+it runs there. The badge above is that number on master; the CI run's summary has it per file.
 
 Behind a proxy, add `127.0.0.1` to `no_proxy`: Python ignores CIDR entries such as `127.0.0.0/8`.
