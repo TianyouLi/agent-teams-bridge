@@ -1,0 +1,6 @@
+# python3 -m coverage run -m unittest discover -s tests && python3 -m coverage combine && python3 -m coverage report
+[run]
+source = teams_bridge
+parallel = true
+# the hooks, the CLI and the watcher run as processes of their own in the tests: count them too
+patch = subprocess

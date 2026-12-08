@@ -1,5 +1,8 @@
 # agent-teams-bridge
 
+[![test](https://github.com/TianyouLi/agent-teams-bridge/actions/workflows/test.yml/badge.svg)](https://github.com/TianyouLi/agent-teams-bridge/actions/workflows/test.yml)
+[![coverage](https://raw.githubusercontent.com/TianyouLi/agent-teams-bridge/badges/coverage.svg?sanitize=true)](https://github.com/TianyouLi/agent-teams-bridge/actions/workflows/test.yml)
+
 Answer your coding agent's sessions from Microsoft Teams, e.g. on your phone, without a laptop,
 VPN or SSH. A session doesn't sit there waiting for you while you are out.
 
@@ -320,5 +323,14 @@ The tests run against `tests/mock_teams.py`, a small in-process stand-in for Gra
 login and a Workflows webhook. They need no network, account or agent. CI runs them on Linux,
 macOS and Windows. [docs/claude.md](docs/claude.md#trying-it-against-the-mock) shows how to try a
 real Claude Code session against the mock.
+
+Coverage (needs `pip install "coverage>=7.10"`; it counts the processes the tests start too):
+
+```sh
+python3 -m coverage run -m unittest discover -s tests && python3 -m coverage combine && python3 -m coverage report
+```
+
+CI measures it on Linux, so code for macOS and Windows only counts as not run. The badge above
+is that number on master; the CI run's summary has it per file.
 
 Behind a proxy, add `127.0.0.1` to `no_proxy`: Python ignores CIDR entries such as `127.0.0.0/8`.

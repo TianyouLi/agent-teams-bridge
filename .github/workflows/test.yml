@@ -20,3 +20,29 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -X dev -m unittest discover -s tests -v
+  coverage:  # on Linux only: the code for macOS and Windows counts as not run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # the badge goes to the badges branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install "coverage>=7.10"  # (7.10: patch = subprocess, see .coveragerc)
+      - run: python -m coverage run -m unittest discover -s tests
+      - run: python -m coverage combine && python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          pct=$(python -m coverage report --format=total)
+          dir=$(mktemp -d)
+          python tools/coverage_badge.py "$pct" "$dir/coverage.svg"
+          cd "$dir"
+          git init -q -b badges
+          git add coverage.svg
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "coverage $pct% at $GITHUB_SHA"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:badges
