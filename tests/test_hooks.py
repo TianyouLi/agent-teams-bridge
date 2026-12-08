@@ -686,6 +686,20 @@ class SessionName(BridgeTest):
         self.mock.reply(key(), "bye")
         job.join()
 
+    def test_sessions_lists_an_ended_session_by_its_name(self):
+        self.write({"type": "custom-title", "customTitle": "nightly-run", "sessionId": A})
+        job = self.in_background(hooks.handle, self.stop())
+        self.wait_posts(key(), 1)
+        self.wait_for(lambda: sessions.load(A)["root"])
+        hooks.handle({"hook_event_name": "SessionEnd", "session_id": A, "reason": "other"})
+        self.assertIsNone(job.join())
+        self.mock.say("/sessions")
+        root = self.mock.roots[-1]
+        snap = teams.snapshot(config.load(), 0)
+        teams.list_sessions(config.load(), snap, OWNER)  # what the watcher does
+        self.assertIn("proj · nightly-run · %s: ended — reply in its thread to continue it" % key(),
+                      self.mock.texts_of_root(root)[1])
+
     def test_without_a_transcript_no_name(self):
         job = self.in_background(hooks.handle, stop())
         self.wait_posts(key(), 1)
