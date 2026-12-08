@@ -1,5 +1,6 @@
-"""Reading the session transcript, to notice that a permission request was answered at the
-terminal (Claude Code does not stop a hook that is still waiting when that happens)."""
+"""Reading the session transcript: to notice that a permission request was answered at the
+terminal (Claude Code does not stop a hook that is still waiting when that happens), and the
+session's name."""
 import json
 import os
 
@@ -20,6 +21,41 @@ def entries(path):
         except ValueError:
             pass  # the partial first line, or a line still being written
     return out
+
+
+TITLES = {"custom-title": "customTitle", "ai-title": "aiTitle"}  # /rename; the title Claude Code makes
+
+
+def titles(path, found=None):
+    """The session's newest name of each kind, read on from where the last call stopped (found,
+    what it returned): {"custom-title": ..., "ai-title": ..., "offset": bytes read}. Only whole
+    lines count, so that a line still being written is read next time."""
+    found = dict(found or {})
+    try:
+        with open(path, "rb") as f:
+            size = os.fstat(f.fileno()).st_size
+            offset = found.get("offset", 0) if found.get("offset", 0) <= size else 0  # (a new file)
+            f.seek(offset)
+            data = f.read()
+    except (OSError, TypeError, ValueError):
+        return found
+    end = data.rfind(b"\n") + 1
+    for line in data[:end].splitlines():
+        if b'"custom-title"' not in line and b'"ai-title"' not in line:
+            continue  # (most lines: not parsed)
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("type") in TITLES and isinstance(e.get(TITLES[e["type"]]), str):
+            found[e["type"]] = e[TITLES[e["type"]]]
+    found["offset"] = offset + end
+    return found
+
+
+def name(found):
+    """The name you gave the session, else the one Claude Code gave it."""
+    return found.get("custom-title") or found.get("ai-title") or ""
 
 
 def contents(entry):

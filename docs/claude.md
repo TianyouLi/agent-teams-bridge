@@ -37,6 +37,11 @@ headless (see below). A question or permission waits in Teams next to the termin
 whichever answers first wins. A post ends with "reply here to answer" when Claude asked you something. Otherwise it says
 that nothing is needed from you.
 
+**The session's name** is in the first line of its posts and in `/sessions`, between the
+directory and the key: the name you gave it with `/rename`, else the title Claude Code made for
+it (read from the session's transcript, at each turn). A rename shows from the next post on; the
+thread stays the same, since replies are found by the key.
+
 `/away` and `/back` typed in a session run `teams-bridge away …` and `teams-bridge back` for that
 session, through the slash commands. In its Teams thread, use `/mute` and `/unmute` (see the
 README).

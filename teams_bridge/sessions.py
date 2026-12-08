@@ -4,7 +4,8 @@ Several processes of one session may run at once (the background Stop listener, 
 request, the prompt hook), so every change goes through update(), under a lock.
 
   key       "cc-" + the start of the session id; every post carries it (plain ASCII)
-  thread    "AGENT HOST · DIRECTORY · KEY", the title of the session's posts
+  thread    "AGENT HOST · DIRECTORY · KEY", the title of the session's posts (with its name, see title())
+  name      the session's name as its agent knows it (e.g. given with /rename), or ""
   root      id of the session's first post in Teams
   last      newest Teams message id already handled; ids are creation times in ms
   mine      ids of posts made as you (Graph), which must not be read back as your replies
@@ -50,7 +51,25 @@ def new(sid, cwd, agent="claude"):
             "root": "", "last": 0, "mine": [], "turn": 0, "local": {"word": "/back", "id": 0, "why": ""},
             "delay": None, "commands_seen": 0,
             "announced": "/back", "pending": None, "state": "", "ended": False, "reason": "", "pid": None, "pid_at": 0, "part": "", "noted": 0,
-            "agent": agent, "cwd": cwd or "", "mode": "", "program": "", "told": False, "at": 0}
+            "agent": agent, "cwd": cwd or "", "mode": "", "program": "", "told": False, "at": 0, "name": ""}
+
+
+NAME_CHARS = 40  # of a session's name in its posts
+
+
+def clean_name(text):
+    """A name fit for the first line of a post: one line, short, and no brackets (the line ends with
+    "KEY]", which a name must not imitate)."""
+    text = " ".join(re.sub(r"[\[\]]", " ", text or "").split())
+    return text if len(text) <= NAME_CHARS else text[:NAME_CHARS - 1].rstrip() + "…"
+
+
+def title(s):
+    """"AGENT HOST · DIRECTORY · NAME · KEY": the thread with the session's name, if it has one."""
+    if not s.get("name"):
+        return s["thread"]
+    head, key = s["thread"].rsplit(" · ", 1)
+    return "%s · %s · %s" % (head, s["name"], key)
 
 
 def load(sid, cwd=""):

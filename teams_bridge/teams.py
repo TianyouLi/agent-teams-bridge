@@ -42,7 +42,7 @@ def marks(text):
 
 
 def heading(s):
-    return "[%s%s]" % (s["thread"], "-" + s["part"] if s.get("part") else "")
+    return "[%s%s]" % (sessions.title(s), "-" + s["part"] if s.get("part") else "")
 
 
 def card(s, title, lines, new=False):

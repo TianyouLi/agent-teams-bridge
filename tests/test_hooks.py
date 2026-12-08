@@ -10,7 +10,7 @@ import unittest
 from support import OWNER, REPO, ROOT, BridgeTest, config
 from mock_teams import configure
 from teams_bridge import sessions, teams
-from teams_bridge.claude import hooks
+from teams_bridge.claude import hooks, transcript
 
 A, B = "aaaa1111-0000", "bbbb2222-0000"
 BRIDGE = [sys.executable, "-I", os.path.join(REPO, "bin", "teams-bridge")]
@@ -617,6 +617,81 @@ class Process(BridgeTest):
         job.join()
         self.assertEqual(self.mock.refreshes, 1)
         self.assertEqual(config.read_json(config.TOKEN)["refresh_token"], "r2")
+
+
+
+class SessionName(BridgeTest):
+    """Posts and /sessions show the session's name: given with /rename, else Claude Code's title."""
+    def setUp(self):
+        super().setUp()
+        self.transcript = os.path.join(ROOT, "transcript.jsonl")
+        open(self.transcript, "w").close()
+
+    def write(self, *entries, end="\n"):
+        with open(self.transcript, "a", encoding="utf-8") as f:
+            f.write("\n".join(json.dumps(e, ensure_ascii=False) for e in entries) + end)
+
+    def stop(self, msg="done"):
+        return dict(stop(msg=msg), transcript_path=self.transcript)
+
+    def first_line(self, n):
+        return self.mock.texts(key())[n].splitlines()[0]
+
+    def test_titles_newest_of_each_kind_read_on(self):
+        self.write({"type": "ai-title", "aiTitle": "First idea", "sessionId": A},
+                   {"type": "user", "message": {"content": "custom-title in a prompt is not one"}},
+                   {"type": "ai-title", "aiTitle": "Teams Graph API", "sessionId": A})
+        found = transcript.titles(self.transcript)
+        self.assertEqual((found["ai-title"], transcript.name(found)), ("Teams Graph API", "Teams Graph API"))
+        self.write({"type": "custom-title", "customTitle": "bridge-fixes", "sessionId": A})
+        self.write({"type": "ai-title", "aiTitle": "half a li", "sessionId": A}, end="")  # still being written
+        found = transcript.titles(self.transcript, found)
+        self.assertEqual(transcript.name(found), "bridge-fixes", "/rename wins over the title")
+        self.assertEqual(found["ai-title"], "Teams Graph API", "a partial line counts next time")
+        self.assertEqual(transcript.titles(self.transcript, found), found, "nothing new, nothing read")
+        open(self.transcript, "w").close()  # a new file, shorter than what was read
+        self.write({"type": "ai-title", "aiTitle": "Fresh", "sessionId": A})
+        self.assertEqual(transcript.name(transcript.titles(self.transcript, found)), "bridge-fixes")
+        self.assertEqual(transcript.titles(self.transcript, {"offset": 10 ** 9})["ai-title"], "Fresh")
+        self.assertEqual(transcript.titles(os.path.join(ROOT, "none.jsonl"), found), found)
+
+    def test_clean_name(self):
+        self.assertEqual(sessions.clean_name("  fix\n[the] bug  "), "fix the bug")
+        self.assertEqual(sessions.clean_name("cc-12345678]"), "cc-12345678", "no fake end of a heading")
+        self.assertEqual(sessions.clean_name("x" * 100), "x" * (sessions.NAME_CHARS - 1) + "…")
+
+    def test_posts_show_the_name_and_follow_a_rename(self):
+        self.write({"type": "ai-title", "aiTitle": "Teams Graph API 与工作流", "sessionId": A})
+        job = self.in_background(hooks.handle, self.stop("first"))
+        self.wait_posts(key(), 1)
+        self.assertRegex(self.first_line(0), r"^\[claude \S+ · proj · Teams Graph API 与工作流 · %s-\d{4}-\d{2}\]$" % key())
+        self.write({"type": "custom-title", "customTitle": "bridge-fixes", "sessionId": A})
+        self.mock.reply(key(), "go on")
+        self.assertEqual(said(job.join()), "go on")
+        job = self.in_background(hooks.handle, self.stop("second"))
+        self.wait_posts(key(), 3)
+        self.assertIn(" · proj · bridge-fixes · %s" % key(), self.first_line(2))
+        self.assertEqual(len(self.mock.roots), 1, "the same thread: replies are found by the key")
+        self.mock.reply(key(), "and then")
+        self.assertEqual(said(job.join()), "and then")
+
+    def test_sessions_lists_the_name(self):
+        self.write({"type": "custom-title", "customTitle": "bridge-fixes", "sessionId": A})
+        job = self.in_background(hooks.handle, self.stop())
+        self.wait_posts(key(), 1)
+        self.mock.say("/sessions")
+        root = self.mock.roots[-1]
+        self.wait_for(lambda: root["replies"])
+        self.assertIn("proj · bridge-fixes · %s: waiting for you" % key(), self.mock.texts_of_root(root)[1])
+        self.mock.reply(key(), "bye")
+        job.join()
+
+    def test_without_a_transcript_no_name(self):
+        job = self.in_background(hooks.handle, stop())
+        self.wait_posts(key(), 1)
+        self.assertRegex(self.first_line(0), r"^\[claude \S+ · proj · %s" % key())
+        self.mock.reply(key(), "ok")
+        job.join()
 
 
 if __name__ == "__main__":

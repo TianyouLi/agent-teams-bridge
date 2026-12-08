@@ -22,7 +22,7 @@ Replies in the thread reach the session in any case: away mode only decides whet
 """
 import re
 
-from .sessions import gone, set_local
+from .sessions import gone, set_local, title
 
 TERMINAL = ("/away", "/back")
 THREAD = ("/mute", "/unmute")
@@ -101,7 +101,7 @@ def mode(c, s):
 
 def describe(c, s):
     """One line about the session, e.g. for /sessions."""
-    where = s["thread"].split(" · ", 1)[-1]  # DIRECTORY · KEY
+    where = title(s).split(" · ", 1)[-1]  # DIRECTORY · NAME · KEY
     if gone(s):
         return "%s: ended%s" % (where, " — reply in its thread to continue it" if s["root"] else "")
     state = {"waiting": "waiting for you", "working": "working"}.get(s["state"], "running")

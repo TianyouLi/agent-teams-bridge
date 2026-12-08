@@ -56,6 +56,9 @@ def running(s, h, state):
              pid_at=time.time() if now else s.get("pid_at", 0),
              cwd=h.get("cwd") or s["cwd"], mode=h.get("permission_mode") or s["mode"],
              program=shutil.which("claude") or s["program"])
+    if h.get("transcript_path"):
+        s["titles"] = transcript.titles(h["transcript_path"], s.get("titles"))
+        s["name"] = sessions.clean_name(transcript.name(s["titles"])) or s["name"]
     return s
 
 
