@@ -13,6 +13,24 @@ This is the one-time setup in Microsoft Teams. You need it once for all your mac
 When you are done, run `teams-bridge setup`: it asks for the team, the channel and the webhook
 link (see the [README](../README.md#install)).
 
+## Before you start: a team where you can add a private channel
+
+Channels live in a team, and many organizations do not let everyone create teams. You need a
+team where you can add a **private** channel: you are an owner of the team, or its owners let
+members create private channels (and your organization allows private channels at all). Quick
+check: the team's **…** menu shows **Add channel**, and **Private** can be chosen as its type.
+
+If you cannot create a team:
+
+- **Use a team you already own**, any team, also a large one, and add a private channel with only
+  you in it. The other members, and the other owners, may see that the channel exists and its
+  name, but not its posts: pick a name that tells nothing.
+- **Or ask an owner** of a team to create a private channel and add you to it (as owner or
+  member).
+
+Either way the Workflows webhook posts there and notifies you, and the bridge reads your replies
+through Graph, as for a channel of your own team.
+
 ## 1. Create a private channel
 
 1. In the Teams sidebar, click **…** (More options) next to the team, then **Add channel**.
