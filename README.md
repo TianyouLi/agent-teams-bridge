@@ -137,7 +137,8 @@ the key and hour in the `thread` field, or starts a new post when the field is e
   (Dec 7, 15:00 to 15:59). `/unmute` in a thread stays in that thread.
 - **Several sessions:** a reply only reaches the session whose key its post carries in its first
   line, in any of the session's posts among the channel's 50 newest, and in its current post
-  however old. Replies anywhere else, e.g. under posts of your own scripts, reach no session.
+  however old, or in a notice of a script it started. A reply anywhere else reaches no session,
+  and gets an answer saying so (see [Where your reply goes](#where-your-reply-goes)).
 - **Several machines:** use the same channel everywhere. On each machine, copy
   `~/.config/agent-teams-bridge/config.json` to the same place, then run `teams-bridge login`
   and `teams-bridge install`. The machines know nothing of each other: each runs on its own, and
@@ -188,6 +189,40 @@ the key and hour in the `thread` field, or starts a new post when the field is e
 - **Load:** the sessions of one machine share a single read of the channel. That is one read
   every 8 s while a session is away and every 30 s otherwise, however many sessions there are.
   When Graph throttles, the bridge waits as long as Graph asks (at most 5 minutes).
+
+### Where your reply goes
+
+Whatever state the session is in, a reply in its thread, or in a notice of a script it started
+(`teams-bridge send`), is never silently lost:
+
+| The session | What happens to your reply | What you see in Teams |
+|---|---|---|
+| waits for you (its turn ended, or it asks something) | it gets the reply at once, as if typed at its terminal (where it shows as "Stop hook feedback") | 👀 on your reply; its answer, if it is away |
+| is working | it gets the reply as soon as it waits again; several replies come as one message | 👀 then; its answer, if it is away |
+| was opened again in a terminal, e.g. by a script after a reboot | it gets the reply at once, while it waits for its first prompt | 👀; its answer, if it is away |
+| ended (terminal closed, crash, kill, reboot) less than 7 days ago | the watcher continues it headless (`claude -p --resume`), in its directory and permission mode | "▶️ Continuing this session headless", then its answer |
+| ended longer ago, or is unknown on its machine (its state was removed) | nothing runs | "⚠️ No session gets this reply" (for one that ended: how to continue it at a terminal) |
+| none: the post names no session (e.g. a notice sent without `--session`) | nothing runs | "⚠️ No session gets this reply" |
+
+- **The answer comes where you asked:** a reply in a notice's thread is answered there; once you
+  reply in the session's own thread again, its posts go back there.
+- **A session's answers come to Teams while it is away** (after `/away`, or once it waited 10
+  minutes for you; see above), as all its posts do. Your reply reaches it in any case, away or
+  not; to get its answers on the phone, use `/away` before you leave, or `/unmute` in its thread.
+- **Old replies don't come back:** each session takes only what is newer than what it already
+  had. A session that never read Teams (it never waited while away, e.g. it only started a
+  script) takes only what you wrote after it last ran.
+- **"No session gets this reply"** comes once per reply, within an hour, from the machine the post
+  names (its host is in the session's post, and in a notice). It needs that machine to be reading
+  the channel, which it does while a session waits or the watcher runs (after any session ended
+  there, for 7 days).
+- **Rebooting a machine:** its watcher starts at boot; its first reads may fail until the network
+  is up, and are tried again. A session that is not opened again counts as ended, and the watcher
+  continues it when you reply. A session opened again in a terminal (e.g. restored by tmux) runs
+  again, and the watcher leaves it alone; if you replied before it was opened, the watcher may have
+  continued it headless first, and the terminal then shows that part of the conversation too.
+- **How long:** a waiting session listens for 7 days (`max_wait_seconds`); the watcher continues
+  an ended one for 7 days after it last ran.
 
 ## Configuration
 
