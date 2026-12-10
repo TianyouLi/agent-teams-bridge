@@ -171,7 +171,8 @@ the key and hour in the `thread` field, or starts a new post when the field is e
   [--status good|attention|accent] [--big] [--report] TITLE [LINE...]` posts a card through the
   webhook, e.g. when an unattended test run finishes. A notice comes from the session that
   started the script: `--session` names it (its id or key; run in a session, it is that
-  session's own), and the card's first line ends with its key, `[NAME / cc-0e025f15]`. Your
+  session's own), and the card's first line ends with its key, `[NAME / cc-0e025f15]`. Without
+  one it is still posted, with a warning. Your
   replies to a notice reach that session as replies in its own thread do: a session that is
   still running gets them, one that ended (e.g. the machine rebooted) is continued headless by
   the watcher, and the answer comes back in the notice's thread. A reply that no session will

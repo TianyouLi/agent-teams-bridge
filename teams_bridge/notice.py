@@ -7,8 +7,9 @@ ended, the watcher continues it headless and answers in the notice's thread. It 
 Microsoft login and writes no file, so that it can run anywhere, also as root at boot with a
 configuration of its own (TEAMS_BRIDGE_CONFIG).
 
-  --session ID    the session it comes from: its id or key (cc-XXXXXXXX). Needed, unless it
-                  runs in the session (CLAUDE_CODE_SESSION_ID)
+  --session ID    the session it comes from: its id or key (cc-XXXXXXXX); run in a session
+                  (CLAUDE_CODE_SESSION_ID), that one. Without a session the notice is still posted
+                  (with a warning), and a reply to it gets an answer saying it reaches no session
   --thread NAME   the card begins with "[NAME / KEY]" and replies to the newest post beginning so,
                   or starts it (NAME may also be a session's KEY-HOUR: it then goes to that post)
   --status good|attention|accent
@@ -112,8 +113,9 @@ def main(args):
     how["session"] = how.get("session") or next((os.environ[a.SESSION_VAR] for a in agents.AGENTS.values()
                                                  if os.environ.get(a.SESSION_VAR)), "")
     if not how["session"] and not SESSION.fullmatch(how.get("thread", "")):
-        sys.exit("send: a notice comes from a session, so that your replies reach it: --session ID "
-                 "(the id or key of the session that started the script; in a session, its own)")
+        # (still posted: a notice that cannot be answered is better than none)
+        sys.stderr.write("send: no session (--session ID, the session that started the script): "
+                         "replies to this notice reach no session\n")
     why = send(config.load(), args[0], args[1:], **how)
     if why:
         sys.exit("send: could not post %r: %s" % (args[0], why))

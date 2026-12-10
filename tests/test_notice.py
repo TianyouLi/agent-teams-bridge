@@ -83,11 +83,11 @@ class Send(BridgeTest):
 
     def test_a_notice_comes_from_a_session(self):
         code, err = self.run_cli("t", session=None)
-        self.assertEqual(code, 1)
-        self.assertIn("--session ID", err)
-        self.assertEqual(self.mock.roots, [])
+        self.assertEqual(code, 0, "posted all the same")
+        self.assertIn("replies to this notice reach no session", err)
+        self.assertEqual(cards(self.mock)[0][0]["body"][0]["text"], "t", "no first line: no session")
         self.assertEqual(self.run_cli("--session", "cc-bbbb2222", "t", session=None)[0], 0)
-        self.assertEqual(cards(self.mock)[0][0]["body"][0]["text"], "[cc-bbbb2222]")
+        self.assertEqual(cards(self.mock)[-1][0]["body"][0]["text"], "[cc-bbbb2222]")
         # a session's KEY-HOUR as the thread names the session already
         self.assertEqual(self.run_cli("--thread", "cc-0e025f15-1207-15", "t", session=None)[0], 0)
 
