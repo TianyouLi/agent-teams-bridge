@@ -54,6 +54,7 @@ README).
 | `PermissionRequest` | questions (`AskUserQuestion`) and permissions; waits next to the terminal dialog and answers with `decision` (`updatedInput.answers` for questions); quits when the transcript shows the dialog was answered at the terminal |
 | `UserPromptSubmit` | you typed: older listeners of the session quit, and it counts as `/back` for the session (wake-ups, which Claude Code passes here as `<task-notification>`, don't count) |
 | `SessionEnd` | the session's listeners quit, and the watcher takes over its thread |
+| `SessionStart` (`asyncRewake`) | on `startup`, `resume` and `clear`: the session runs (again), so the watcher leaves it alone, e.g. when a script resumes it in a terminal after a reboot; like `Stop`, it then listens in the background while the session waits for its first prompt, and your reply wakes it. Not on `compact`, which happens while Claude works |
 
 What the hooks rely on:
 

@@ -52,7 +52,7 @@ class Install(unittest.TestCase):
     def test_install_without_settings_file(self):
         os.remove(self.settings)
         install.install(self.settings, self.commands)
-        self.assertEqual(sorted(self.read()["hooks"]), ["PermissionRequest", "SessionEnd", "Stop", "UserPromptSubmit"])
+        self.assertEqual(sorted(self.read()["hooks"]), ["PermissionRequest", "SessionEnd", "SessionStart", "Stop", "UserPromptSubmit"])
         install.uninstall(self.settings, self.commands)
         self.assertEqual(self.read(), {})
 
@@ -113,7 +113,7 @@ class Again(unittest.TestCase):
         self.assertEqual(install.problems(self.settings)[0], "missing: /old/place/bin/teams-bridge")
         self.assertEqual(install.install(self.settings, self.commands)["before"], "other")
         self.assertEqual(install.problems(self.settings), [])
-        self.assertEqual(len(install.our_commands(self.read())), 4, "one hook per event, no duplicates")
+        self.assertEqual(len(install.our_commands(self.read())), len(install.HOOKS), "one hook per event, no duplicates")
 
     def test_package_and_checkout_replace_each_other(self):
         old, install.LAUNCHER = install.LAUNCHER, os.path.join(ROOT, "missing")
@@ -122,7 +122,7 @@ class Again(unittest.TestCase):
         finally:
             install.LAUNCHER = old
         install.install(self.settings, self.commands)  # the checkout
-        self.assertEqual(install.our_commands(self.read()), [install.command("hook")] * 4)
+        self.assertEqual(install.our_commands(self.read()), [install.command("hook")] * len(install.HOOKS))
 
     def test_settings_with_a_syntax_error_are_left_alone(self):
         with open(self.settings, "w") as f:

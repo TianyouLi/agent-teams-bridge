@@ -24,6 +24,7 @@ HOOKS = (  # event, extra fields; the bridge itself decides how long a listener 
     ("PermissionRequest", {"timeout": WEEK}),
     ("UserPromptSubmit", {"timeout": 10}),
     ("SessionEnd", {"timeout": 5}),
+    ("SessionStart", {"asyncRewake": True, "timeout": WEEK}),  # (it listens, like Stop)
 )
 SLASH = {  # name: (description, argument hint, the command run, what Claude says)
     "away": ("away mode for this session: now, after N minutes of waiting, or off", "[minutes|off]",

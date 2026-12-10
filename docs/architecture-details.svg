@@ -9,18 +9,21 @@
 <rect x="40" y="94" width="430" height="268" rx="10" fill="#fff8e6" stroke="#d4a72c" stroke-width="2"/>
 <text x="54" y="116.0" font-size="14" font-weight="bold" fill="#222" text-anchor="start">Claude Code session (terminal)</text>
 <text x="54" y="133.0" font-size="11" font-weight="normal" fill="#6e5a14" text-anchor="start">several per machine, each with its own Teams thread and away mode</text>
-<rect x="54" y="146" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
-<text x="64" y="162.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: Stop</text>
-<text x="64" y="177.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">asyncRewake, 7-day timeout: runs in the background, the terminal stays free</text>
-<rect x="54" y="190" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
-<text x="64" y="206.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: PermissionRequest</text>
-<text x="64" y="221.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">AskUserQuestion and permissions, next to the terminal dialog</text>
-<rect x="54" y="234" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
-<text x="64" y="250.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: UserPromptSubmit</text>
-<text x="64" y="265.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">you typed: that is /back for this session, the turn moves on</text>
-<rect x="54" y="278" width="402" height="38" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
-<text x="64" y="294.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: SessionEnd</text>
-<text x="64" y="309.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">the session's listeners quit; the watcher takes over</text>
+<rect x="54" y="144" width="402" height="34" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="158.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: Stop</text>
+<text x="64" y="172.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">asyncRewake, 7-day timeout: runs in the background, the terminal stays free</text>
+<rect x="54" y="182" width="402" height="34" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="196.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: PermissionRequest</text>
+<text x="64" y="210.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">AskUserQuestion and permissions, next to the terminal dialog</text>
+<rect x="54" y="220" width="402" height="34" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="234.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: UserPromptSubmit</text>
+<text x="64" y="248.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">you typed: that is /back for this session, the turn moves on</text>
+<rect x="54" y="258" width="402" height="34" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="272.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: SessionEnd</text>
+<text x="64" y="286.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">the session's listeners quit; the watcher takes over</text>
+<rect x="54" y="296" width="402" height="34" rx="6" fill="#ffffff" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="64" y="310.0" font-size="12" font-weight="bold" fill="#6e5a14" text-anchor="start">hook: SessionStart</text>
+<text x="64" y="324.0" font-size="10" font-weight="normal" fill="#444" text-anchor="start">open again (e.g. after a reboot): not the watcher's; listens like Stop</text>
 <text x="54" y="342.0" font-size="10" font-weight="normal" fill="#6e5a14" text-anchor="start" font-style="italic">teams_bridge/claude/  — the agent adapter: hooks, transcript, install, claude -p --resume</text>
 <rect x="500" y="94" width="400" height="120" rx="10" fill="#ffffff" stroke="#b6bcc4" stroke-width="1.5"/>
 <text x="510" y="114.0" font-size="13" font-weight="bold" fill="#222" text-anchor="start">You at the terminal</text>

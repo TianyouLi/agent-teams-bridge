@@ -19,12 +19,13 @@ text(54, 133, "several per machine, each with its own Teams thread and away mode
 hooks = [("Stop", "asyncRewake, 7-day timeout: runs in the background, the terminal stays free"),
          ("PermissionRequest", "AskUserQuestion and permissions, next to the terminal dialog"),
          ("UserPromptSubmit", "you typed: that is /back for this session, the turn moves on"),
-         ("SessionEnd", "the session's listeners quit; the watcher takes over")]
+         ("SessionEnd", "the session's listeners quit; the watcher takes over"),
+         ("SessionStart", "open again (e.g. after a reboot): not the watcher's; listens like Stop")]
 for i, (h, d) in enumerate(hooks):
-    y = 146 + i * 44
-    box(54, y, 402, 38, "#ffffff", "#d4a72c", 6)
-    text(64, y + 16, "hook: " + h, 12, "bold", "#6e5a14")
-    text(64, y + 31, d, 10.5, color="#444")
+    y = 144 + i * 38
+    box(54, y, 402, 34, "#ffffff", "#d4a72c", 6)
+    text(64, y + 14, "hook: " + h, 12, "bold", "#6e5a14")
+    text(64, y + 28, d, 10.5, color="#444")
 text(54, 342, "teams_bridge/claude/  — the agent adapter: hooks, transcript, install, claude -p --resume", 10.5, color="#6e5a14", italic=True)
 
 # right side of the machine: you at the terminal

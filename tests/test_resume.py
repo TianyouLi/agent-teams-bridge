@@ -205,6 +205,53 @@ class Ending(Ended):
         self.assertEqual(out["hookSpecificOutput"]["decision"]["behavior"], "allow")
 
 
+class OpenAgain(Ended):
+    """SessionStart: a session resumed at a terminal (e.g. by a script after a reboot) runs again,
+    so the watcher leaves it alone, and it listens for your reply while it waits for its first prompt."""
+    def start(self, source="resume", sid=A):
+        return {"hook_event_name": "SessionStart", "session_id": sid, "cwd": self.proj, "source": source,
+                "permission_mode": "default"}
+
+    def live_claude(self):
+        """A process that looks like Claude Code running (its command line mentions claude)."""
+        p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", "claude"])
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)  # (cleanups run last first: kill, then wait)
+        return p
+
+    def test_resumed_after_a_reboot_is_not_continued_headless_and_hears_you(self):
+        self.waiting()
+        self.end()  # (as at a reboot: it is gone)
+        self.assertEqual([s["id"] for s in watch.watched(config.load())], [A])
+        with Env(CLAUDE_PID=str(self.live_claude().pid)):
+            job = self.in_background(hooks.handle, self.start())
+            self.wait_for(lambda: not sessions.load(A)["ended"])
+            self.assertEqual(watch.watched(config.load()), [], "running again: not the watcher's")
+            self.wait_for(lambda: self.has("is open again"))  # (it is away: it says so)
+            self.mock.reply(key(), "how did the boots go?")
+            out = job.join()
+        self.assertTrue(out.endswith("how did the boots go?"), "wakes the session, as Stop does")
+        self.assertFalse(os.path.exists(self.calls), "no headless run")
+
+    def test_typing_ends_its_wait(self):
+        with Env(CLAUDE_PID=str(self.live_claude().pid)):
+            job = self.in_background(hooks.handle, self.start("startup"))
+            self.wait_for(lambda: sessions.load(A)["turn"] == 1)
+            hooks.handle({"hook_event_name": "UserPromptSubmit", "session_id": A, "cwd": self.proj, "prompt": "hi"})
+            self.assertIsNone(job.join())
+
+    def test_not_while_claude_works(self):
+        before = sessions.load(A)
+        self.assertIsNone(hooks.handle(self.start("compact")))  # (during a turn: nothing to listen for)
+        self.assertEqual(sessions.load(A)["turn"], before["turn"])
+        self.assertFalse(os.path.exists(sessions.path(A)))
+
+    def test_not_headless(self):
+        with Env(CLAUDE_CODE_ENTRYPOINT="sdk-cli"):
+            self.assertIsNone(hooks.handle(self.start("startup")))
+        self.assertFalse(os.path.exists(sessions.path(A)))
+
+
 class Command(unittest.TestCase):
     def test_through_the_login_shell(self):
         s = dict(sessions.new(A, "/p"), mode="default", program="/opt/claude")

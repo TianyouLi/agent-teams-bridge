@@ -7,6 +7,9 @@
   UserPromptSubmit   you typed here: older listeners of this session quit, and it counts as
                      /back for this session
   SessionEnd         the listeners of the session quit; the watcher takes over its thread
+  SessionStart       the session runs (again: e.g. resumed in a terminal after a reboot), so the
+                     watcher leaves it alone; like Stop, it listens in the background while the
+                     session waits for its first prompt, and your reply wakes it
 
 The waiting itself is the bridge's, the same for every agent (listener.py).
 """
@@ -79,6 +82,24 @@ def on_stop(c, h):
     return None if text is None else Wake(WAKE_TEXT + text)
 
 
+START_SOURCES = ("startup", "resume", "clear")  # not "compact": that happens while Claude works
+
+
+def on_start(c, h):
+    if h.get("source") not in START_SOURCES:
+        return None
+
+    def opened(s):
+        running(s, h, "waiting")
+        s["turn"] += 1  # (listeners of an earlier run of it quit)
+        return s["turn"]
+    turn = sessions.update(h["session_id"], h.get("cwd", ""), opened)
+    text = listen(c, h, turn, "🔄 %s is open again on %s" % (TITLE, teams.host()),
+                  ["(%s; it waits for you)" % {"resume": "resumed at a terminal", "clear": "cleared at its terminal"}.get(
+                      h.get("source"), "started at a terminal"), "— reply here to give it something to do"])
+    return None if text is None else Wake(WAKE_TEXT + text)
+
+
 def on_permission(c, h):
     sid, cwd = h["session_id"], h.get("cwd", "")
     ti = h.get("tool_input") or {}
@@ -130,7 +151,8 @@ def on_end(c, h):
     watch.ensure(c)
 
 
-HANDLERS = {"Stop": on_stop, "PermissionRequest": on_permission, "UserPromptSubmit": on_prompt, "SessionEnd": on_end}
+HANDLERS = {"Stop": on_stop, "PermissionRequest": on_permission, "UserPromptSubmit": on_prompt, "SessionEnd": on_end,
+            "SessionStart": on_start}
 
 
 def handle(h):
