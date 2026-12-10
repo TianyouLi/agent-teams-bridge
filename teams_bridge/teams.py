@@ -101,8 +101,26 @@ def snapshot(c, max_age):
         if fresh(snap):
             return snap["value"]
         value = graph.call(c, channel(c) + "?$top=50&$expand=replies").get("value", [])
-        config.write_json(config.CHANNEL_CACHE, {"at": time.time(), "value": value})
+        now, mark = time.time(), fingerprint(value)
+        changed = snap["changed"] if snap and snap.get("mark") == mark and "changed" in snap else now
+        config.write_json(config.CHANNEL_CACHE, {"at": now, "value": value, "mark": mark, "changed": changed})
         return value
+
+
+def fingerprint(value):
+    """What tells one read of the channel from another: its posts and replies, and their edits."""
+    return sorted("%s %s" % (m.get("id"), m.get("lastModifiedDateTime")) for p in value for m in [p] + (p.get("replies") or []))
+
+
+def idle_pause(c):
+    """How often the channel is read while no session is away: idle_poll_seconds, slower the longer
+    nothing has changed in the channel (a quarter of the quiet time), up to max_idle_poll_seconds.
+    The first post or reply seen brings it back to idle_poll_seconds, on every session of the machine."""
+    low = float(c["idle_poll_seconds"])
+    high = max(low, float(c.get("max_idle_poll_seconds") or low))
+    snap = config.read_json(config.CHANNEL_CACHE) or {}
+    quiet = time.time() - snap.get("changed", time.time())
+    return min(high, max(low, quiet / 4))
 
 
 SEEN = "👀"  # the reaction that says "your reply arrived and is passed on"

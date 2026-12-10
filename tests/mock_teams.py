@@ -254,6 +254,7 @@ def configure(config_dir, state_dir, url, webhook=True, poll=0.05, idle_poll=Non
         json.dump({"graph": url + "/v1.0", "login": url + "/login", "team": TEAM, "channel": CHANNEL,
                    "webhook": url + "/webhook" if webhook else "", "poll_seconds": poll,
                    "idle_poll_seconds": poll if idle_poll is None else idle_poll,
+                   "max_idle_poll_seconds": 0,  # tests: no slowing down, unless a test says otherwise
                    "away_after_minutes": 0}, f)  # tests: a waiting session posts at once, unless a test says otherwise
     with open(os.path.join(state_dir, "token.json"), "w") as f:
         json.dump({"access_token": fake_token(), "refresh_token": "r1", "expires_at": time.time() + 86400}, f)

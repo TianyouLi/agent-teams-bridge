@@ -44,7 +44,7 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
         try:
             me = graph.my_id()
             # the first time, a fresh read: everything already in the thread then counts as old
-            snap = teams.snapshot(c, 0 if not s["last"] else c["poll_seconds"] if gone_away else c["idle_poll_seconds"])
+            snap = teams.snapshot(c, 0 if not s["last"] else c["poll_seconds"] if gone_away else teams.idle_pause(c))
             messages, root = teams.thread_messages(c, s, snap)
             commands = teams.new_commands(messages, me, s)
             if not s["last"] or root != s["root"] or commands:
@@ -94,6 +94,7 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
                 time.sleep(graph.retry_after(e))
         except Exception as e:  # noqa: BLE001  network trouble: keep trying
             config.log("reading Teams failed:", repr(e))
+        # (idle: woken as often as before, but the channel is read again only when idle_pause says)
         pause = float(c["poll_seconds"] if gone_away else c["idle_poll_seconds"])
         d = away.delay(c, s)
         if not gone_away and d is not None:  # wake up in time to become away

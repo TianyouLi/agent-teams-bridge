@@ -33,6 +33,7 @@ DEFAULTS = {
     "away_after_minutes": 10,        # a session waiting this long becomes away and posts ("off": never)
     "poll_seconds": 8,               # how often Teams is read while you are away
     "idle_poll_seconds": 30,         # ... and otherwise (to notice /away and late replies)
+    "max_idle_poll_seconds": 300,    # ... slower and slower, up to this, while the channel is quiet
     "max_wait_seconds": 7 * 86400,   # a session stops listening after this long
     "max_post_chars": 3500,
     # how an ended session is continued: through this shell ("": your login shell), as your

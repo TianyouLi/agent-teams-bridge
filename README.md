@@ -188,7 +188,11 @@ the key and hour in the `thread` field, or starts a new post when the field is e
   0600) in `TEAMS_BRIDGE_CONFIG`, and the session's id with `--session` (sudo does not pass on
   `CLAUDE_CODE_SESSION_ID`).
 - **Load:** the sessions of one machine share a single read of the channel. That is one read
-  every 8 s while a session is away and every 30 s otherwise, however many sessions there are.
+  every 8 s while a session is away, however many sessions there are. Otherwise it is every 30 s
+  at first, and slower the longer nothing is new in the channel (a quarter of the quiet time, at
+  most every 5 minutes). Any new post or reply makes it quick again, and so does a session
+  becoming away. So after a long quiet stretch, the first reply may take up to 5 minutes to be
+  seen; the ones after it come quickly.
   When Graph throttles, the bridge waits as long as Graph asks (at most 5 minutes).
 
 ### Where your reply goes
@@ -238,6 +242,7 @@ Whatever state the session is in, a reply in its thread, or in a notice of a scr
 | `away_after_minutes` | `10` | a session that waited this long becomes away; `"off"`: only `/away` |
 | `poll_seconds` | `8` | how often the channel is read while a session is away (once per machine) |
 | `idle_poll_seconds` | `30` | ... and otherwise, to notice `/away` and late replies |
+| `max_idle_poll_seconds` | `300` | ... slower and slower while the channel is quiet, up to this; `0`: always `idle_poll_seconds` |
 | `max_wait_seconds` | `604800` | 7 days: how long a session listens for a reply, the watcher looks after an ended session, and a headless run may take |
 | `max_post_chars` | `3500` | longer replies are cut, the rest stays in the terminal |
 | `shell` | `""` (your login shell) | how an ended session is continued; `"none"`: run the agent itself |

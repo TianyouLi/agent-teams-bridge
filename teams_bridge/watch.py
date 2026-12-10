@@ -60,6 +60,7 @@ def watch():
     config.log("watcher started")
     runs = {}  # session id -> thread running its agent
     pause = c["poll_seconds"]
+    age = pause  # how old a channel read may be
     try:
         while True:
             try:
@@ -68,10 +69,11 @@ def watch():
                 me = graph.my_id()
                 todo = [s for s in watched(c) if not (s["id"] in runs and runs[s["id"]].is_alive())]
                 if todo:
-                    snap = teams.snapshot(c, pause)
+                    snap = teams.snapshot(c, age)
                     # quick while you are away (or just used it), as a waiting session would be
                     busy = any(away.is_away(s) or time.time() - s["at"] < 600 for s in todo)
                     pause = c["poll_seconds"] if busy else c["idle_poll_seconds"]
+                    age = c["poll_seconds"] if busy else teams.idle_pause(c)
                     teams.list_sessions(c, snap, me)
                     teams.answer_strays(c, snap, me)
                     teams.answer_help(c, snap, me)
