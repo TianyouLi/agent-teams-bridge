@@ -225,7 +225,8 @@ class MockTeams:
             if rest[1:] == ["replies"] and method == "GET":
                 return 200, {"value": list(reversed(root["replies"]))[:int(q.get("$top", ["50"])[0])]}
             if rest[1:] == ["replies"] and method == "POST":
-                m = dict(self.message(body["content"], user=OWNER, html=body.get("contentType") == "html"),
+                card = json.loads(data["attachments"][0]["content"]) if data.get("attachments") else None
+                m = dict(self.message(body["content"], user=OWNER, html=body.get("contentType") == "html", card=card),
                          replyToId=root["id"])  # (like Graph: a reply names its post)
                 root["replies"].append(m)
                 return 201, m

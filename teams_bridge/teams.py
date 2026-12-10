@@ -9,6 +9,7 @@ import re
 import socket
 import time
 import urllib.error
+import urllib.parse
 
 from . import away, config, graph, sessions
 
@@ -184,8 +185,71 @@ def from_me(m, me):
     return ((m.get("from") or {}).get("user") or {}).get("id") == me and not m.get("deletedDateTime")
 
 
-def answer_once(c, name, mid, text):
-    """Reply text (lines) to the channel post mid, once per machine (name: which kind of answer), if recent."""
+def list_sessions(c, snap, me):
+    """Answer the newest /sessions you posted in the channel with the sessions of this machine."""
+    mid = max([int(m["id"]) for m in snap if from_me(m, me) and first_word(m) == "/sessions"], default=0)
+    if not mid or config.read_json(config.ANSWERED, {}).get("listed", 0) >= mid:
+        return
+    found = [s for s in sessions.all_sessions(within=c["max_wait_seconds"]) if not (s["ended"] and not s["root"])]
+    answer_once(c, "listed", mid, session_list(c, snap, found))
+
+
+SHOWN_ENDED = 3  # ended sessions listed; the others behind "show more"
+
+
+def session_list(c, snap, found):
+    """The card that answers /sessions: the sessions by state, newest first, each with a link to its
+    thread (to reply there); of the ended ones, the newest few, the others folded."""
+    urls = {p["id"]: p.get("webUrl") for p in snap}
+    found = sorted(found, key=lambda s: -s["at"])
+    groups = [("⏳ Waiting for you", [s for s in found if not sessions.gone(s) and s["state"] == "waiting"]),
+              ("⚙️ Working", [s for s in found if not sessions.gone(s) and s["state"] != "waiting"]),
+              ("💤 Ended (reply in its thread to continue it)", [s for s in found if sessions.gone(s)])]
+    body = [{"type": "TextBlock", "text": "🖥️ **%s**" % host(), "wrap": True}]
+    if not found:
+        body.append(text_block("(none)"))
+    for name, group in groups:
+        if not group:
+            continue
+        body.append(dict(text_block("**%s**" % name), spacing="Medium"))
+        shown, more = (group[:SHOWN_ENDED], group[SHOWN_ENDED:]) if name.startswith("💤") else (group, [])
+        body += [text_block(session_line(c, s, urls)) for s in shown]
+        if more:
+            body.append({"type": "Container", "id": "more", "isVisible": False,
+                         "items": [text_block(session_line(c, s, urls)) for s in more]})
+            body.append({"type": "ActionSet", "actions": [{
+                "type": "Action.ToggleVisibility", "title": "%d more ended" % len(more), "targetElements": ["more"]}]})
+    return {"type": "AdaptiveCard", "version": "1.4", "body": body,
+            "fallbackText": "\n".join(b["text"] for b in body if b.get("text"))}
+
+
+def text_block(text):
+    return {"type": "TextBlock", "text": text, "wrap": True, "spacing": "Small"}
+
+
+def session_line(c, s, urls):
+    """"• [DIRECTORY · NAME](link to its thread) · KEY: state" (no link: it has no thread yet)."""
+    where, key = sessions.title(s).split(" · ", 1)[-1].rsplit(" · ", 1)
+    where = md(where)
+    if s["root"]:
+        where = "[%s](%s)" % (where, urls.get(s["root"]) or message_url(c, s["root"]))
+    return "• %s · %s%s" % (where, key, "" if sessions.gone(s) else " (%s)" % away.mode(c, s))
+
+
+def md(text):
+    """Text that cannot end a link's text in a card's markdown."""
+    return text.replace("[", "(").replace("]", ")")
+
+
+def message_url(c, mid):
+    """A link that opens a post of the channel in Teams."""
+    return "https://teams.microsoft.com/l/message/%s/%s?groupId=%s&parentMessageId=%s" % (
+        urllib.parse.quote(c["channel"], safe=""), mid, urllib.parse.quote(c["team"], safe=""), mid)
+
+
+def answer_once(c, name, mid, card):
+    """Reply card to the channel post mid, once per machine (name: which kind of answer), if recent
+    (a post of yours: through Graph, as you)."""
     if not mid or graph.teams_now() - mid > HOUR:
         return
     with config.lock(config.ANSWERED + ".lock"):
@@ -193,18 +257,10 @@ def answer_once(c, name, mid, text):
         if known.get(name, 0) >= mid:
             return
         config.write_json(config.ANSWERED, dict(known, **{name: mid}))
-    html = "<br>".join(escape(x) for x in text.split("\n"))
-    graph.call(c, channel(c) + "/%d/replies" % mid, {"body": {"contentType": "html", "content": html}})
-
-
-def list_sessions(c, snap, me):
-    """Answer the newest /sessions you posted in the channel with the sessions of this machine."""
-    mid = max([int(m["id"]) for m in snap if from_me(m, me) and first_word(m) == "/sessions"], default=0)
-    if not mid or config.read_json(config.ANSWERED, {}).get("listed", 0) >= mid:
-        return
-    found = [s for s in sessions.all_sessions(within=c["max_wait_seconds"]) if not (s["ended"] and not s["root"])]
-    lines = ["• " + away.describe(c, s) for s in found] or ["(none)"]
-    answer_once(c, "listed", mid, "🖥️ %s:\n%s" % (host(), "\n".join(lines)))
+    graph.call(c, channel(c) + "/%d/replies" % mid, {
+        "body": {"contentType": "html", "content": '<attachment id="1"></attachment>'},
+        "attachments": [{"id": "1", "contentType": "application/vnd.microsoft.card.adaptive",
+                         "content": json.dumps(card)}]})
 
 
 HELP = "ℹ️ teams-bridge: what you can write here"

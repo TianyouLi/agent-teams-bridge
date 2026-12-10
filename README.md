@@ -124,7 +124,7 @@ the key and hour in the `thread` field, or starts a new post when the field is e
 | leave: nothing to do | a session that waits 10 minutes for you posts to its thread |
 | `/away` in a session before you leave | that session posts at once |
 | `/back` or typing in the session, `/mute` in its thread | that session stops posting |
-| `/sessions` as a new post in the channel | each machine with a waiting or ended session replies with its sessions (directory, name, key): waiting, working, ended |
+| `/sessions` as a new post in the channel | each machine with a waiting or ended session replies with its sessions (directory, name, key), grouped as waiting, working and ended, newest first. Each links to its thread: tap it and reply there. Only the 3 newest ended sessions show; a button shows the rest |
 | `/help` as a new post, or a new post of anything else | a reply listing what you can write in the channel (no session gets a new post); `/help` in a session's thread too |
 | a reply in a session's thread | 👀 on your reply: it arrived and is passed on to the session |
 | a reply in the thread of a session that ended | the session goes on headless and answers in the thread |

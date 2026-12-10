@@ -682,7 +682,9 @@ class SessionName(BridgeTest):
         self.mock.say("/sessions")
         root = self.mock.roots[-1]
         self.wait_for(lambda: root["replies"])
-        self.assertIn("proj · bridge-fixes · %s: waiting for you" % key(), self.mock.texts_of_root(root)[1])
+        text = self.mock.texts_of_root(root)[1]
+        self.assertIn("**⏳ Waiting for you**\n• [proj · bridge-fixes](", text)
+        self.assertIn(") · %s (away)" % key(), text)
         self.mock.reply(key(), "bye")
         job.join()
 
@@ -697,8 +699,9 @@ class SessionName(BridgeTest):
         root = self.mock.roots[-1]
         snap = teams.snapshot(config.load(), 0)
         teams.list_sessions(config.load(), snap, OWNER)  # what the watcher does
-        self.assertIn("proj · nightly-run · %s: ended — reply in its thread to continue it" % key(),
-                      self.mock.texts_of_root(root)[1])
+        text = self.mock.texts_of_root(root)[1]
+        self.assertIn("**💤 Ended (reply in its thread to continue it)**\n• [proj · nightly-run](", text)
+        self.assertTrue(text.endswith(") · %s" % key()))
 
     def test_without_a_transcript_no_name(self):
         job = self.in_background(hooks.handle, stop())

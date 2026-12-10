@@ -292,8 +292,10 @@ class SessionList(BridgeTest):
         time.sleep(0.3)
         self.assertEqual(len(root["replies"]), 1)
         text = self.mock.texts_of_root(root)[1]
-        self.assertIn("proj · %s: waiting for you" % key(A), text)
-        self.assertIn("%s: ended" % key(B), text)
+        waiting, ended = text.split("💤 Ended")
+        self.assertIn("Waiting for you**\n• [proj](", waiting)
+        self.assertIn(" · %s (away)" % key(A), waiting)
+        self.assertIn(" · %s" % key(B), ended)
         self.mock.reply(key(A), "/sessions")  # in a thread: not a message for the session
         time.sleep(0.3)
         self.mock.reply(key(A), "real reply")
