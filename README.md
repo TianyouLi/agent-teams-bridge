@@ -146,7 +146,8 @@ the key and hour in the `thread` field, or starts a new post when the field is e
   ended session it looks after (a machine where nothing waits reads nothing). A `/sessions`
   older than an hour is not answered any more.
 - **A session that ended** (terminal closed, crash, kill, reboot) is not lost. One watcher per
-  machine (`teams-bridge watch`) takes over its thread for 7 days. The hooks start it in the
+  machine (`teams-bridge watch`) takes over its thread for 7 days, and the threads of the notices
+  its scripts sent (also when it never posted itself). The hooks start it in the
   background, and `install` also starts it at boot. If the session was away and did not end on
   purpose, its thread says "⚠️ This session ended". Your reply there continues the session
   headless, in its directory and permission mode, and the answer is posted to the thread. Later,
@@ -166,14 +167,23 @@ the key and hour in the `thread` field, or starts a new post when the field is e
 - **Expired login:** Microsoft logins expire, e.g. after 90 days without use. Then Teams can't be
   read. With a webhook set up, a waiting session still says so in its thread, at most twice a
   day: run `teams-bridge login` on that machine.
-- **Notices from your scripts:** `teams-bridge send [--thread NAME] [--status good|attention|accent]
-  [--big] [--report] TITLE [LINE...]` posts a card through the webhook, e.g. when an unattended
-  test run finishes. The same `--thread NAME` replies to the newest post beginning `[NAME]`
-  (`build` does not find `[nightly-build]`), or starts one; a session's KEY-HOUR, e.g.
-  `cc-0e025f15-1207-15`, goes to that session's post. Lines beginning with PASS are green, with FAIL red. It needs no login and writes no
-  file; it tries 3 times, 10 s apart, and exits 1 if it could not post. Replies to these posts
-  reach no session. For root, e.g. at boot, give it a configuration of its own, a `config.json`
-  holding only `{"webhook": "…"}` (mode 0600) in `TEAMS_BRIDGE_CONFIG`.
+- **Notices from your scripts:** `teams-bridge send [--session ID] [--thread NAME]
+  [--status good|attention|accent] [--big] [--report] TITLE [LINE...]` posts a card through the
+  webhook, e.g. when an unattended test run finishes. A notice comes from the session that
+  started the script: `--session` names it (its id or key; run in a session, it is that
+  session's own), and the card's first line ends with its key, `[NAME / cc-0e025f15]`. Your
+  replies to a notice reach that session as replies in its own thread do: a session that is
+  still running gets them, one that ended (e.g. the machine rebooted) is continued headless by
+  the watcher, and the answer comes back in the notice's thread. A reply that no session will
+  take (a notice that names none, a session unknown on its machine or ended too long ago) gets
+  an answer saying so, once, from the machine the post names. The same `--thread NAME`
+  replies to the newest post beginning `[NAME / KEY]` (`build` does not find `[nightly-build /
+  KEY]`), or starts one; a session's KEY-HOUR, e.g. `cc-0e025f15-1207-15`, goes to that session's
+  post. Lines beginning with PASS are green, with FAIL red. It needs no login and writes no
+  file; it tries 3 times, 10 s apart, and exits 1 if it could not post. For root, e.g. at boot,
+  give it a configuration of its own, a `config.json` holding only `{"webhook": "…"}` (mode
+  0600) in `TEAMS_BRIDGE_CONFIG`, and the session's id with `--session` (sudo does not pass on
+  `CLAUDE_CODE_SESSION_ID`).
 - **Load:** the sessions of one machine share a single read of the channel. That is one read
   every 8 s while a session is away and every 30 s otherwise, however many sessions there are.
   When Graph throttles, the bridge waits as long as Graph asks (at most 5 minutes).

@@ -23,8 +23,9 @@ RESUMED = "TEAMS_BRIDGE_RESUMED"  # set (to the session id) for an agent the wat
 
 
 def watched(c):
-    """Ended sessions with a thread, recent enough to be continued."""
-    return [s for s in sessions.all_sessions(within=c["max_wait_seconds"]) if (s["root"] or s["part"]) and sessions.gone(s)]
+    """Ended sessions recent enough to be continued: also those that never posted themselves, since
+    a script they started may have (a notice, see notice.py), and your reply to it is for them."""
+    return [s for s in sessions.all_sessions(within=c["max_wait_seconds"]) if sessions.gone(s)]
 
 
 def ensure(c):
@@ -72,6 +73,7 @@ def watch():
                     busy = any(away.is_away(s) or time.time() - s["at"] < 600 for s in todo)
                     pause = c["poll_seconds"] if busy else c["idle_poll_seconds"]
                     teams.list_sessions(c, snap, me)
+                    teams.answer_strays(c, snap, me)
                 for s in todo:
                     try:  # one session's trouble (e.g. its thread was deleted) is not the others'
                         text = look(c, s, snap, me)
@@ -113,38 +115,43 @@ def look(c, s, snap, me):
     if not new:
         return None
 
+    where = teams.answer_where(s, messages, new)
+
     def take(d):
         if int(new[-1]["id"]) <= d["last"] or not sessions.gone(d):
             return None
-        d["last"] = int(new[-1]["id"])
+        d["last"], d["answer_in"] = int(new[-1]["id"]), where
         return "\n\n".join(teams.plain(m) for m in new)
     return sessions.update(s["id"], s["cwd"], take)
 
 
 def remember(s, m):
     if m:  # posted as you through Graph: not to be read back as your reply
-        sessions.update(s["id"], s["cwd"], lambda d: d.update(root=d["root"] or m["id"], mine=(d["mine"] + [m["id"]])[-100:]))
+        sessions.update(s["id"], s["cwd"], lambda d: d.update(root=d["root"] or m.get("replyToId") or m["id"],
+                                                              mine=(d["mine"] + [m["id"]])[-100:]))
 
 
 def run(c, s, text):
     """Continue the session with text, headless, and post its answer to the thread. Never raises:
     it runs in a thread of its own, whose errors would go nowhere."""
+    where = sessions.load(s["id"], s["cwd"])["answer_in"]  # (where you replied: the answer goes there)
     try:
-        resume(c, s, text)
+        resume(c, s, text, where)
     except Exception as e:  # noqa: BLE001
         config.log("watcher: continuing", s["key"], "failed:", repr(e))
         try:
             remember(s, teams.post(c, s, "⚠️ Could not continue the session", [
-                "(%s)" % e, "Your reply was: " + text[:500], "Reply again to try once more."]))
+                "(%s)" % e, "Your reply was: " + text[:500], "Reply again to try once more."], where=where))
         except Exception as e2:  # noqa: BLE001
             config.log("watcher: telling it failed too:", repr(e2))
 
 
-def resume(c, s, text):
+def resume(c, s, text, where=None):
     agent = agents.of(s)
     config.log("resuming", s["id"][:8], "headless")
     try:
-        remember(s, teams.post(c, s, "▶️ Continuing this session headless on %s" % teams.host(), ["(it answers here)"]))
+        remember(s, teams.post(c, s, "▶️ Continuing this session headless on %s" % teams.host(), ["(it answers here)"],
+                               where=where))
     except Exception as e:  # noqa: BLE001  only a notice: go on with your reply
         config.log("watcher: posting the notice failed:", repr(e))
     cwd = s["cwd"] if os.path.isdir(s["cwd"]) else config.HOME
@@ -165,6 +172,6 @@ def resume(c, s, text):
         title, lines = "⚠️ Could not continue the session", replies.clip(why.strip()[-1500:], 1500)
     trailer = "%s · at a terminal: %s" % (replies.trailer(answer[0] if answer else ""), agent.at_terminal(s))
     try:
-        remember(s, teams.post(c, s, title, lines + [trailer]))
+        remember(s, teams.post(c, s, title, lines + [trailer], where=where))
     except Exception as e:  # noqa: BLE001
         config.log("watcher: posting the answer failed:", repr(e))

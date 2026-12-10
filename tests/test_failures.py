@@ -47,7 +47,7 @@ class Watcher(Ended):
 
     def test_a_run_that_breaks_is_told_with_your_reply(self):
         resume = watch.resume
-        watch.resume = lambda c, s, text: (_ for _ in ()).throw(RuntimeError("disk full"))
+        watch.resume = lambda c, s, text, where=None: (_ for _ in ()).throw(RuntimeError("disk full"))
         try:
             w = self.ended()
             self.mock.reply(key(), "the reply")

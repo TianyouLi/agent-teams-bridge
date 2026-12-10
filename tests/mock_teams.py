@@ -225,7 +225,8 @@ class MockTeams:
             if rest[1:] == ["replies"] and method == "GET":
                 return 200, {"value": list(reversed(root["replies"]))[:int(q.get("$top", ["50"])[0])]}
             if rest[1:] == ["replies"] and method == "POST":
-                m = self.message(body["content"], user=OWNER, html=body.get("contentType") == "html")
+                m = dict(self.message(body["content"], user=OWNER, html=body.get("contentType") == "html"),
+                         replyToId=root["id"])  # (like Graph: a reply names its post)
                 root["replies"].append(m)
                 return 201, m
         return 404, {"error": "unknown path " + path}

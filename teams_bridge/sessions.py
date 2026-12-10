@@ -30,6 +30,8 @@ request, the prompt hook), so every change goes through update(), under a lock.
   cwd, mode, program
             how to continue it later: its directory, permission mode and the agent's program
   told      its end was announced in its thread
+  answer_in where its answers go when you last replied in another of its threads, a notice of a
+            script it started: {"root", "mark"} (teams.answer_where), or None: its own thread
   at        last change (time.time())
 """
 import os
@@ -44,14 +46,21 @@ def path(sid):
     return os.path.join(config.SESSIONS, re.sub(r"[^\w-]", "_", sid) + ".json")
 
 
+def key_of(sid):
+    """The key of a session: "cc-" + the start of its id. A key itself stays as it is."""
+    if re.fullmatch(r"cc-[0-9A-Za-z]{8}", sid or ""):
+        return sid
+    return "cc-" + re.sub(r"[^A-Za-z0-9]", "", sid or "")[:8]
+
+
 def new(sid, cwd, agent="claude"):
-    key = "cc-" + re.sub(r"[^A-Za-z0-9]", "", sid)[:8]
+    key = key_of(sid)
     where = os.path.basename((cwd or "").rstrip("/\\")) or "/"
     return {"id": sid, "key": key, "thread": "%s %s · %s · %s" % (agent, socket.gethostname().split(".")[0], where, key),
             "root": "", "last": 0, "mine": [], "turn": 0, "local": {"word": "/back", "id": 0, "why": ""},
             "delay": None, "commands_seen": 0,
             "announced": "/back", "pending": None, "state": "", "ended": False, "reason": "", "pid": None, "pid_at": 0, "part": "", "noted": 0,
-            "agent": agent, "cwd": cwd or "", "mode": "", "program": "", "told": False, "at": 0, "name": ""}
+            "agent": agent, "cwd": cwd or "", "mode": "", "program": "", "told": False, "at": 0, "name": "", "answer_in": None}
 
 
 NAME_CHARS = 40  # of a session's name in its posts

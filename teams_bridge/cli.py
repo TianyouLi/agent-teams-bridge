@@ -19,9 +19,10 @@ Microsoft Teams, e.g. on the phone.
   teams-bridge login        redo the Microsoft login (device code)
   teams-bridge watch        continue ended sessions from Teams (started by the hooks and at boot)
   teams-bridge hook         run as a Claude Code hook (hook JSON on standard input)
-  teams-bridge send [--thread NAME] [--status good|attention|accent] [--big] [--report] TITLE [LINE...]
+  teams-bridge send [--session ID] [--thread NAME] [--status good|attention|accent] [--big] [--report]
+                    TITLE [LINE...]
                             a notice from your scripts, through the webhook (no login needed,
-                            nothing written); replies to it reach no session
+                            nothing written); replies to it reach the session it comes from
 
 Away mode is each session's own. In Teams: /mute or /unmute as a reply in a session's thread
 is for that session. /sessions as a new post: every machine lists its sessions.

@@ -268,7 +268,7 @@ class Watcher(test_resume.Ended):
         self.waiting()
         self.end()
         resume = watch.resume
-        watch.resume = lambda c, s, text: 1 / 0
+        watch.resume = lambda c, s, text, where=None: 1 / 0
         try:
             watch.run(config.load(), sessions.load(A), "my important reply")
         finally:

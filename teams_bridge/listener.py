@@ -57,6 +57,7 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
                                     if away.due(c, d, time.time() - start, graph.teams_now()) else d)
             gone_away = resumed or away.is_away(s)
             teams.list_sessions(c, snap, me)
+            teams.answer_strays(c, snap, me)
             if not resumed and s["announced"] != s["local"]["word"] and sessions.update(sid, cwd, switch):
                 posted = False  # after a /back, a new /away posts again
                 if not gone_away and s["root"]:
@@ -75,11 +76,11 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
                     first = len(new) > 1
                 new = new[0]
                 note = [AWAY_NOTE % teams.host()] if first else []
-                s = remember(sid, cwd, s, teams.post(c, s, title, lines + note, new=new))
+                s = remember(sid, cwd, s, teams.post(c, s, title, lines + note, new=new, where=s["answer_in"]))
                 posted = True
             new = teams.new_replies(messages, me, s)
             if new and (request or s["pending"] != turn):  # a waiting request goes first
-                text = claim(sid, cwd, turn, new)
+                text = claim(sid, cwd, turn, new, teams.answer_where(s, messages, new))
                 if text is not None:
                     acknowledge(c, new)
                     return text
@@ -170,20 +171,21 @@ def start_period(s, new):
 
 def remember(sid, cwd, s, m):
     """A post made as you (Graph, not the webhook) is remembered, so it is not taken for your reply."""
-    return sessions.update(sid, cwd, lambda d: note_post(d, m["id"])) if m else s
+    return sessions.update(sid, cwd, lambda d: note_post(d, m)) if m else s
 
 
-def note_post(s, mid):
-    s["root"] = s["root"] or mid
-    s["mine"] = (s["mine"] + [mid])[-100:]
+def note_post(s, m):
+    s["root"] = s["root"] or m.get("replyToId") or m["id"]  # (a reply: the post it replies to)
+    s["mine"] = (s["mine"] + [m["id"]])[-100:]
     return s
 
 
-def claim(sid, cwd, turn, new):
-    """Take the new replies for this listener, unless another listener took them first."""
+def claim(sid, cwd, turn, new, where=None):
+    """Take the new replies for this listener, unless another listener took them first. where:
+    the thread they came from, if not the session's own; its answers go there."""
     def take(s):
         if s["turn"] != turn or int(new[-1]["id"]) <= s["last"]:
             return None
-        s["last"], s["state"] = int(new[-1]["id"]), "working"
+        s["last"], s["state"], s["answer_in"] = int(new[-1]["id"]), "working", where
         return "\n\n".join(teams.plain(m) for m in new)  # quick follow-ups count as one message
     return sessions.update(sid, cwd, take)
