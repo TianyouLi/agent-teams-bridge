@@ -57,7 +57,7 @@ class Listener(BridgeTest):
     def test_a_quiet_channel_is_read_less_and_less(self):
         self.set_config(idle_poll_seconds=0.05, max_idle_poll_seconds=1, away_after_minutes="off")
         job = self.in_background(hooks.handle, stop())
-        self.wait_for(lambda: self.mock.reads() >= 1)
+        self.wait_for(lambda: config.read_json(config.CHANNEL_CACHE))  # its first read, written
         config.write_json(config.CHANNEL_CACHE, dict(config.read_json(config.CHANNEL_CACHE), changed=0))
         before = self.mock.reads()
         time.sleep(2.5)
