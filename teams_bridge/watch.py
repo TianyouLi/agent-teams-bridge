@@ -100,6 +100,12 @@ def watch():
 
 def look(c, s, snap, me):
     """Tell that the session ended (once), and return your new reply in its thread, if any."""
+    if not s["last"]:
+        # it never read Teams (no listener ever ran for it): what you wrote before it last ran is
+        # not for it now, only what came after (e.g. a reply to a notice of the script it started)
+        since = int(s["at"] * 1000)
+        sessions.update(s["id"], s["cwd"], lambda d: d.update(last=d["last"] or since))
+        s["last"] = since
     messages, root = teams.thread_messages(c, s, snap)
     if root and not s["root"]:  # its newest post, which no listener saw (posted just before it ended)
         sessions.update(s["id"], s["cwd"], lambda d: d.update(root=d["root"] or root))

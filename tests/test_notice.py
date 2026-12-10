@@ -134,6 +134,21 @@ class RepliesReachTheSession(Ended):
         self.assertEqual(len(self.mock.roots), 1, "nothing elsewhere")
         w.join()
 
+    def test_what_you_wrote_before_it_last_ran_is_not_for_it(self):
+        self.notice("an old notice")  # before the session, e.g. of an earlier run on this machine
+        self.mock.reply(key(A), "an old reply")
+        time.sleep(0.05)
+        hooks.handle(prompt(A))
+        self.end()  # never read Teams: no listener ever ran for it
+        w = self.watcher()
+        time.sleep(0.5)
+        self.assertFalse(os.path.exists(self.calls), "the old reply is not taken")
+        self.mock.reply(key(A), "a new one")
+        self.wait_for(lambda: len(self.ran()) == 1)
+        self.assertTrue(self.ran()[0]["prompt"].endswith("a new one"))
+        self.assertNotIn("an old reply", self.ran()[0]["prompt"])
+        w.join()
+
     def test_the_answer_goes_where_you_asked(self):
         self.waiting()  # its own thread
         self.end()
