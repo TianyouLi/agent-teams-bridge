@@ -200,7 +200,7 @@ SHOWN_ENDED = 3  # ended sessions listed; the others behind "show more"
 def session_list(c, snap, found):
     """The card that answers /sessions: the sessions by state, newest first, each with a link to its
     thread (to reply there); of the ended ones, the newest few, the others folded."""
-    urls = {p["id"]: p.get("webUrl") for p in snap}
+    urls = {p["id"]: last_url(c, p) for p in snap}
     found = sorted(found, key=lambda s: -s["at"])
     groups = [("⏳ Waiting for you", [s for s in found if not sessions.gone(s) and s["state"] == "waiting"]),
               ("⚙️ Working", [s for s in found if not sessions.gone(s) and s["state"] != "waiting"]),
@@ -228,11 +228,11 @@ def text_block(text):
 
 
 def session_line(c, s, urls):
-    """"• [DIRECTORY · NAME](link to its thread) · KEY: state" (no link: it has no thread yet)."""
+    """"• [DIRECTORY · NAME](link to its thread) · KEY (mode)" (no link: it has no thread yet)."""
     where, key = sessions.title(s).split(" · ", 1)[-1].rsplit(" · ", 1)
     where = md(where)
     if s["root"]:
-        where = "[%s](%s)" % (where, urls.get(s["root"]) or message_url(c, s["root"]))
+        where = "[%s](%s)" % (where, urls.get(s["root"]) or message_url(c, s["root"], s["root"]))
     return "• %s · %s%s" % (where, key, "" if sessions.gone(s) else " (%s)" % away.mode(c, s))
 
 
@@ -241,10 +241,17 @@ def md(text):
     return text.replace("[", "(").replace("]", ")")
 
 
-def message_url(c, mid):
-    """A link that opens a post of the channel in Teams."""
+def last_url(c, p):
+    """A link to the newest message of post p's thread (its newest reply, or the post itself):
+    Teams opens the thread there."""
+    m = max([p] + [r for r in p.get("replies") or [] if not r.get("deletedDateTime")], key=lambda m: int(m["id"]))
+    return m.get("webUrl") or message_url(c, m["id"], p["id"])
+
+
+def message_url(c, mid, root):
+    """A link that opens message mid of the thread of post root in Teams."""
     return "https://teams.microsoft.com/l/message/%s/%s?groupId=%s&parentMessageId=%s" % (
-        urllib.parse.quote(c["channel"], safe=""), mid, urllib.parse.quote(c["team"], safe=""), mid)
+        urllib.parse.quote(c["channel"], safe=""), mid, urllib.parse.quote(c["team"], safe=""), root)
 
 
 def answer_once(c, name, mid, card):

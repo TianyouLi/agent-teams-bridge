@@ -35,6 +35,15 @@ class SessionList(BridgeTest):
         lines = self.lines(self.card([self.session(1, 5)], [{"id": "1001", "webUrl": url}]))
         self.assertIn("[p1](%s)" % url, lines[-1])
 
+    def test_the_link_opens_the_newest_message_of_the_thread(self):
+        snap = [{"id": "1001", "replies": [{"id": "1003"}, {"id": "1005"}, {"id": "1009", "deletedDateTime": "x"}]}]
+        line = self.lines(self.card([self.session(1, 5)], snap))[-1]
+        self.assertIn("/1005?groupId=", line)
+        self.assertIn("&parentMessageId=1001)", line)
+        url = "https://teams.microsoft.com/l/message/x/1005?parentMessageId=1001"
+        snap[0]["replies"][1]["webUrl"] = url
+        self.assertIn("(%s)" % url, self.lines(self.card([self.session(1, 5)], snap))[-1])
+
     def test_old_ended_sessions_are_folded(self):
         found = [self.session(n, n * 10, ended=True) for n in range(1, 7)]
         body = self.card(found)["body"]
