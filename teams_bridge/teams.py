@@ -12,7 +12,7 @@ import urllib.error
 
 from . import away, config, graph, sessions
 
-COMMANDS = away.WORDS + ("/sessions",)  # never taken for a reply to a session
+COMMANDS = away.WORDS + ("/sessions", "/help")  # never taken for a reply to a session
 HOUR = 3600 * 1000
 
 
@@ -189,6 +189,58 @@ def list_sessions(c, snap, me):
     answer_once(c, "listed", mid, "🖥️ %s:\n%s" % (host(), "\n".join(lines)))
 
 
+HELP = "ℹ️ teams-bridge: what you can write here"
+HELP_LINES = [
+    "• A reply in a session's thread, or under a notice of a script it started: it goes to that "
+    "session, as if typed at its terminal (👀 shows that it arrived).",
+    "• /mute or /unmute, as a reply in a session's thread: it stops or starts posting there.",
+    "• /sessions as a new post: every machine lists its sessions (waiting, working, ended).",
+    "• /help as a new post: this list.",
+    "A new post of anything else reaches no session (each session has its own thread).",
+    "At a session's terminal: /away and /back; on a machine: teams-bridge status.",
+]
+
+
+def answer_help(c, snap, me):
+    """Your new posts in the channel (not in a thread) that are not /sessions: /help, or anything
+    else, which no session gets, are answered with what you can write here. Once: not by this
+    machine again, nor by another one once an answer is in the post's replies."""
+    now = graph.teams_now()
+    done = config.read_json(config.ANSWERED, {}).get("help", [])
+    for p in snap:
+        if not from_me(p, me) or p["id"] in done or now - int(p["id"]) > HOUR or first_word(p) == "/sessions":
+            continue
+        text = (p["body"].get("content") or "") + "".join(a.get("content") or "" for a in p.get("attachments") or [])
+        if marks(text)[0] or any(HELP in (r["body"].get("content") or "") for r in p.get("replies", [])):
+            continue  # a session's post (made as you), or answered already
+        with config.lock(config.ANSWERED + ".lock"):
+            known = config.read_json(config.ANSWERED, {})
+            if p["id"] in known.get("help", []):
+                continue
+            config.write_json(config.ANSWERED, dict(known, help=(known.get("help", []) + [p["id"]])[-50:]))
+        reply_in(c, p["id"], None, HELP, HELP_LINES)  # (as you: a post of yours has nothing the workflow could find)
+    # /help as a reply in a thread of this machine (not passed to the session: answered here)
+    for p in snap:
+        text = (p["body"].get("content") or "") + "".join(a.get("content") or "" for a in p.get("attachments") or [])
+        asked = [r for r in p.get("replies", []) if from_me(r, me) and first_word(r) == "/help"
+                 and r["id"] not in done and now - int(r["id"]) < HOUR]
+        if not asked or host() not in text:
+            continue
+        with config.lock(config.ANSWERED + ".lock"):
+            known = config.read_json(config.ANSWERED, {})
+            if asked[-1]["id"] in known.get("help", []):
+                continue
+            config.write_json(config.ANSWERED, dict(known, help=(known.get("help", []) + [r["id"] for r in asked])[-50:]))
+        line, mark = first_line(p), marks(text)[1]
+        where = line if line.startswith("[") and line.endswith("]") and all(ord(ch) < 128 for ch in line) else \
+            mark + "]" if mark else ""
+        m = reply_in(c, p["id"], where, HELP, HELP_LINES)
+        if m:  # posted as you: not a reply of yours (strays, sessions)
+            with config.lock(config.ANSWERED + ".lock"):
+                known = config.read_json(config.ANSWERED, {})
+                config.write_json(config.ANSWERED, dict(known, strays=(known.get("strays", []) + [m["id"]])[-200:]))
+
+
 STRAY = "⚠️ No session gets this reply"
 
 
@@ -204,8 +256,9 @@ def answer_strays(c, snap, me):
     now = graph.teams_now()
     for p in snap:
         text = (p["body"].get("content") or "") + "".join(a.get("content") or "" for a in p.get("attachments") or [])
-        if host() not in text or not ((p.get("from") or {}).get("application") or from_me(p, me)):
-            continue  # another machine's, or not the bridge's
+        by_bridge = (p.get("from") or {}).get("application") or (from_me(p, me) and marks(text)[0])
+        if host() not in text or not by_bridge:
+            continue  # another machine's, or not the bridge's (e.g. a post of yours: see answer_help)
         new = [m for m in p.get("replies", []) if from_me(m, me) and m["id"] not in done
                and now - int(m["id"]) < HOUR and first_word(m) not in COMMANDS]
         if not new:
@@ -303,4 +356,5 @@ def new_replies(messages, me, s):
     """Your messages in the thread not handled yet (leaving out /away, /back, /sessions and our own posts)."""
     mine = set(s["mine"])
     return sorted((m for m in messages if from_me(m, me) and int(m["id"]) > s["last"]
-                   and m["id"] not in mine and first_word(m) not in COMMANDS), key=lambda m: int(m["id"]))
+                   and m["id"] not in mine and first_word(m) not in COMMANDS
+                   and not plain(m).startswith((HELP, STRAY))), key=lambda m: int(m["id"]))  # (ours, as you)

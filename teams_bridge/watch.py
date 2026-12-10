@@ -74,6 +74,7 @@ def watch():
                     pause = c["poll_seconds"] if busy else c["idle_poll_seconds"]
                     teams.list_sessions(c, snap, me)
                     teams.answer_strays(c, snap, me)
+                    teams.answer_help(c, snap, me)
                 for s in todo:
                     try:  # one session's trouble (e.g. its thread was deleted) is not the others'
                         text = look(c, s, snap, me)

@@ -276,5 +276,62 @@ class NoSessionAsYou(BridgeTest):
         self.assertIn(teams.STRAY, replies[1]["body"]["content"])
 
 
+
+class Help(BridgeTest):
+    """A new post of yours that no session gets (or /help) is answered with what you can write."""
+    def help(self):
+        teams.answer_help(config.load(), teams.snapshot(config.load(), 0), OWNER)
+
+    def helps(self, root):
+        return [r for r in root["replies"] if teams.HELP in r["body"]["content"]]
+
+    def test_a_new_post_gets_the_list_once(self):
+        self.mock.say("hello, anyone?")
+        root = self.mock.roots[-1]
+        self.help()
+        self.help()
+        (answer,) = self.helps(root)
+        self.assertIn("/sessions as a new post", answer["body"]["content"])
+        self.assertIn("/mute or /unmute", answer["body"]["content"])
+
+    def test_help_and_not_sessions(self):
+        self.mock.say("/help")
+        self.mock.say("/sessions")
+        self.help()
+        self.assertEqual([len(self.helps(r)) for r in self.mock.roots], [1, 0], "/sessions has its own answer")
+
+    def test_not_twice_when_another_machine_answered(self):
+        self.mock.say("what now?")
+        root = self.mock.roots[-1]
+        with self.mock.lock:  # another machine was first
+            root["replies"].append(self.mock.message("<p><b>%s</b></p>" % teams.HELP, user=OWNER, html=True))
+        self.help()
+        self.assertEqual(len(self.helps(root)), 1)
+
+    def test_old_posts_and_a_sessions_posts_are_left_alone(self):
+        self.mock.say("an old post")
+        with self.mock.lock:
+            self.mock.roots[-1]["id"] = str(graph.teams_now() - teams.HOUR - 1000)
+        s = sessions.new(A, "/w")
+        with self.mock.lock:  # a session's post, made as you (no webhook)
+            self.mock.roots.append(dict(self.mock.message("<p><i>%s</i></p>" % teams.heading(s), user=OWNER, html=True), replies=[]))
+        self.help()
+        self.assertEqual([len(self.helps(r)) for r in self.mock.roots], [0, 0])
+
+    def test_help_in_a_session_thread_is_answered_not_passed_on(self):
+        job = self.in_background(hooks.handle, stop(A))
+        self.wait_posts(key(A), 1)
+        self.mock.reply(key(A), "/help")
+        self.wait_for(lambda: any(teams.HELP in t for t in self.mock.texts(key(A))))
+        self.mock.reply(key(A), "go on")
+        self.assertTrue(job.join().endswith("go on"), "/help was not the session's")
+        self.assertNotIn("/help", job.join())
+
+
+class HelpAsYou(Help):
+    """Without a webhook every answer is posted as you: a session does not take it for your reply."""
+    webhook = False
+
+
 if __name__ == "__main__":
     unittest.main()

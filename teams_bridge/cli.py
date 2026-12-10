@@ -25,7 +25,8 @@ Microsoft Teams, e.g. on the phone.
                             nothing written); replies to it reach the session it comes from
 
 Away mode is each session's own. In Teams: /mute or /unmute as a reply in a session's thread
-is for that session. /sessions as a new post: every machine lists its sessions.
+is for that session. /sessions as a new post: every machine lists its sessions; /help (or any
+other new post): what you can write there.
 """
 import os
 import subprocess

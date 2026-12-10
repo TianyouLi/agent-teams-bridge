@@ -125,6 +125,7 @@ the key and hour in the `thread` field, or starts a new post when the field is e
 | `/away` in a session before you leave | that session posts at once |
 | `/back` or typing in the session, `/mute` in its thread | that session stops posting |
 | `/sessions` as a new post in the channel | each machine with a waiting or ended session replies with its sessions (directory, name, key): waiting, working, ended |
+| `/help` as a new post, or a new post of anything else | a reply listing what you can write in the channel (no session gets a new post); `/help` in a session's thread too |
 | a reply in a session's thread | 👀 on your reply: it arrived and is passed on to the session |
 | a reply in the thread of a session that ended | the session goes on headless and answers in the thread |
 | `teams-bridge status` | configuration, login, away mode, this machine's sessions |
@@ -203,6 +204,7 @@ Whatever state the session is in, a reply in its thread, or in a notice of a scr
 | ended (terminal closed, crash, kill, reboot) less than 7 days ago | the watcher continues it headless (`claude -p --resume`), in its directory and permission mode | "▶️ Continuing this session headless", then its answer |
 | ended longer ago, or is unknown on its machine (its state was removed) | nothing runs | "⚠️ No session gets this reply" (for one that ended: how to continue it at a terminal) |
 | none: the post names no session (e.g. a notice sent without `--session`) | nothing runs | "⚠️ No session gets this reply" |
+| none: you wrote a new post in the channel, not a reply | nothing runs | "ℹ️ teams-bridge: what you can write here", the list of what works |
 
 - **The answer comes where you asked:** a reply in a notice's thread is answered there; once you
   reply in the session's own thread again, its posts go back there.
@@ -212,10 +214,11 @@ Whatever state the session is in, a reply in its thread, or in a notice of a scr
 - **Old replies don't come back:** each session takes only what is newer than what it already
   had. A session that never read Teams (it never waited while away, e.g. it only started a
   script) takes only what you wrote after it last ran.
-- **"No session gets this reply"** comes once per reply, within an hour, from the machine the post
-  names (its host is in the session's post, and in a notice). It needs that machine to be reading
-  the channel, which it does while a session waits or the watcher runs (after any session ended
-  there, for 7 days).
+- **Answers of the bridge itself** come once, for what is less than an hour old. "No session
+  gets this reply" comes from the machine the post names (its host is in a session's post, and
+  in a notice); the list for a new post from the first machine that sees it. A machine reads the
+  channel while one of its sessions waits or its watcher runs (for 7 days after a session
+  ended there): with neither, nothing answers.
 - **Rebooting a machine:** its watcher starts at boot; its first reads may fail until the network
   is up, and are tried again. A session that is not opened again counts as ended, and the watcher
   continues it when you reply. A session opened again in a terminal (e.g. restored by tmux) runs

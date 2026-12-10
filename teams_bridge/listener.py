@@ -58,6 +58,7 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
             gone_away = resumed or away.is_away(s)
             teams.list_sessions(c, snap, me)
             teams.answer_strays(c, snap, me)
+            teams.answer_help(c, snap, me)
             if not resumed and s["announced"] != s["local"]["word"] and sessions.update(sid, cwd, switch):
                 posted = False  # after a /back, a new /away posts again
                 if not gone_away and s["root"]:
