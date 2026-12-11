@@ -205,6 +205,7 @@ Whatever state the session is in, a reply in its thread, or in a notice of a scr
 | waits for you (its turn ended, or it asks something) | it gets the reply at once, as if typed at its terminal (where it shows as "Stop hook feedback") | 👀 on your reply; its answer, if it is away |
 | is working | it gets the reply as soon as it waits again; several replies come as one message | 👀 then; its answer, if it is away |
 | was opened again in a terminal, e.g. by a script after a reboot | it gets the reply at once, while it waits for its first prompt | 👀; its answer, if it is away |
+| runs and waits, but its listener is gone (killed, or it waited 7 days) | it can't get the reply | "⚠️ This session is open, but not listening": type anything at its terminal, then send the reply again |
 | ended (terminal closed, crash, kill, reboot) less than 7 days ago | the watcher continues it headless (`claude -p --resume`), in its directory and permission mode | "▶️ Continuing this session headless", then its answer |
 | ended longer ago, or is unknown on its machine (its state was removed) | nothing runs | "⚠️ No session gets this reply" (for one that ended: how to continue it at a terminal) |
 | none: the post names no session (e.g. a notice sent without `--session`) | nothing runs | "⚠️ No session gets this reply" |

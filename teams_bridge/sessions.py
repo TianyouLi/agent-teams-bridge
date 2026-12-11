@@ -60,7 +60,8 @@ def new(sid, cwd, agent="claude"):
             "root": "", "last": 0, "mine": [], "turn": 0, "local": {"word": "/back", "id": 0, "why": ""},
             "delay": None, "commands_seen": 0,
             "announced": "/back", "pending": None, "state": "", "ended": False, "reason": "", "pid": None, "pid_at": 0, "part": "", "noted": 0,
-            "agent": agent, "cwd": cwd or "", "mode": "", "program": "", "told": False, "at": 0, "name": "", "answer_in": None}
+            "agent": agent, "cwd": cwd or "", "mode": "", "program": "", "told": False, "at": 0, "name": "", "answer_in": None,
+            "listener": None}  # {"pid", "at"}: the process that last listened for it
 
 
 NAME_CHARS = 40  # of a session's name in its posts
@@ -109,6 +110,14 @@ def all_sessions(within=None):
              if f.endswith(".json")]
     found = [dict(new(x["id"], x.get("cwd", "")), **x) for x in found if x and x.get("id")]
     return [x for x in found if within is None or time.time() - x["at"] < within]
+
+
+def deaf(s):
+    """The session runs and waits for you, but nothing listens for it: the process that did is
+    gone (killed, or its wait ran out). Your replies would reach no one."""
+    who = s.get("listener")
+    return bool(who and s["state"] == "waiting" and not gone(s)
+                and (procs.started_before_boot(who.get("at")) or not procs.alive_any(who.get("pid"))))
 
 
 def gone(s):

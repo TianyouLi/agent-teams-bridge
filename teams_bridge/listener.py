@@ -27,6 +27,8 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
     Returns your text, or None when this wait is over: the session moved on to another turn, it
     ended, answered() said so, or max_wait_seconds passed."""
     parent, start = os.getppid(), time.time()
+    if not resumed:  # (a headless run is the watcher's)
+        sessions.update(sid, cwd, lambda d: d.update(listener={"pid": os.getpid(), "at": start}))
     posted, gone_away = False, resumed
     while time.time() < start + c["max_wait_seconds"]:
         s = sessions.load(sid, cwd)

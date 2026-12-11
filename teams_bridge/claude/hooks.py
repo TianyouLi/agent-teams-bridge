@@ -69,6 +69,7 @@ def on_stop(c, h):
     def next_turn(s):
         running(s, h, "waiting")
         s["turn"] += 1
+        s["listener"] = None  # (until this turn's listener says it is there)
         return s["turn"]
     turn = sessions.update(h["session_id"], h.get("cwd", ""), next_turn)
     try:
@@ -92,6 +93,7 @@ def on_start(c, h):
     def opened(s):
         running(s, h, "waiting")
         s["turn"] += 1  # (listeners of an earlier run of it quit)
+        s["listener"] = None
         return s["turn"]
     turn = sessions.update(h["session_id"], h.get("cwd", ""), opened)
     text = listen(c, h, turn, "🔄 %s is open again on %s" % (TITLE, teams.host()),

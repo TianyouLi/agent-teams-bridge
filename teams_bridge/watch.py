@@ -25,7 +25,31 @@ RESUMED = "TEAMS_BRIDGE_RESUMED"  # set (to the session id) for an agent the wat
 def watched(c):
     """Ended sessions recent enough to be continued: also those that never posted themselves, since
     a script they started may have (a notice, see notice.py), and your reply to it is for them."""
-    return [s for s in sessions.all_sessions(within=c["max_wait_seconds"]) if sessions.gone(s)]
+    return [s for s in sessions.all_sessions(within=c["max_wait_seconds"]) if sessions.gone(s) or sessions.deaf(s)]
+
+
+DEAF = "⚠️ This session is open, but not listening"
+
+
+def tell_deaf(c, s, snap, me):
+    """Your new replies to a session that runs but has no listener: it cannot get them, so say so
+    (once), and how to bring it back."""
+    messages, _ = teams.thread_messages(c, s, snap)
+    since = int(s["listener"]["at"] * 1000)  # (what came before, its listener had)
+    new = [m for m in teams.new_replies(messages, me, s) if int(m["id"]) > since]
+    if not new:
+        return
+
+    def take(d):
+        if int(new[-1]["id"]) <= d["last"] or not sessions.deaf(d):
+            return False
+        d["last"] = int(new[-1]["id"])
+        return True
+    if sessions.update(s["id"], s["cwd"], take):
+        remember(s, teams.post(c, s, DEAF, [
+            "Your reply did not reach it, and will not later either.",
+            "At its terminal (%s), type anything: when that turn ends, it listens here again. "
+            "Then send your reply once more." % teams.host()], where=teams.answer_where(s, messages, new)))
 
 
 def ensure(c):
@@ -71,7 +95,7 @@ def watch():
                 if todo:
                     snap = teams.snapshot(c, age)
                     # quick while you are away (or just used it), as a waiting session would be
-                    busy = any(away.is_away(s) or time.time() - s["at"] < 600 for s in todo)
+                    busy = any(away.is_away(s) or time.time() - s["at"] < 600 for s in todo if sessions.gone(s))
                     pause = c["poll_seconds"] if busy else c["idle_poll_seconds"]
                     age = c["poll_seconds"] if busy else teams.idle_pause(c)
                     teams.list_sessions(c, snap, me)
@@ -79,6 +103,9 @@ def watch():
                     teams.answer_help(c, snap, me)
                 for s in todo:
                     try:  # one session's trouble (e.g. its thread was deleted) is not the others'
+                        if not sessions.gone(s):
+                            tell_deaf(c, s, snap, me)
+                            continue
                         text = look(c, s, snap, me)
                     except urllib.error.HTTPError as e:
                         if e.code == 429:
