@@ -6,9 +6,13 @@
 Answer your coding agent's sessions from Microsoft Teams, e.g. on your phone, without a laptop,
 VPN or SSH. A session doesn't sit there waiting for you while you are out.
 
+![Demo: Claude finishes its turn in the terminal, the answer arrives on the phone, a reply from the phone gets 👀 and reaches Claude, and /sessions lists the sessions with links to their threads](docs/demo.gif)
+
+<sub>An illustration, drawn by `tools/demo_gif.py`; not a screen recording.</sub>
+
 ![How it works: a session's listener posts to its Teams thread once nobody answered for 10 minutes, and your reply from the phone wakes the session](docs/architecture.svg)
 
-More: [the details](docs/architecture-details.svg) (each part, the processes of a machine, the dependencies).
+More: [the details](docs/architecture-details.svg) (each part, the processes of a machine, the dependencies). What is new in each release: [CHANGELOG.md](CHANGELOG.md).
 
 The bridge itself does not depend on the agent: the Teams side, away mode, the watcher of ended
 sessions. Each agent is connected by a small module of its own.
@@ -324,13 +328,14 @@ By function. Everything particular to an agent is in its own directory, e.g. `te
 | `teams_bridge/replies.py` | your text → answers (no I/O) |
 | `teams_bridge/listener.py` | waiting for you in a session's thread: posting, your replies, away mode |
 | `teams_bridge/notice.py` | `teams-bridge send`: notices from your scripts |
-| `teams_bridge/watch.py` | the watcher: ended sessions, continued headless |
+| `teams_bridge/watch.py` | the watcher: ended sessions, continued headless; deaf ones; started again by the listeners |
 | `teams_bridge/procs.py` | processes: is the agent still running, starting in the background |
 | `teams_bridge/autostart.py` | starting the watcher at boot (crontab, LaunchAgent, Startup folder) |
 | `teams_bridge/agents.py` | the agents the bridge knows |
 | `teams_bridge/cli.py` | the `teams-bridge` command |
 | `teams_bridge/claude/` | Claude Code: see [docs/claude.md](docs/claude.md#code) |
 | `tools/workflow_package.py` | makes `docs/teams-workflow/workflow.zip` from a Power Automate export, naming no one |
+| `tools/demo_gif.py` | draws `docs/demo.gif`, the demo at the top (needs Pillow) |
 
 ### Adding an agent
 
