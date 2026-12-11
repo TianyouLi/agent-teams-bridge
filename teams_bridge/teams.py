@@ -134,6 +134,17 @@ def react(c, m, reaction=SEEN):
     graph.call(c, path + "/setReaction", {"reactionType": reaction})
 
 
+def acknowledge(c, new):
+    """👀 on your replies just taken: on the phone you see that they arrived and are passed on to
+    the agent, without a post of its own. Only a sign: if it fails, the reply goes on all the same."""
+    for m in new:
+        try:
+            react(c, m)
+        except Exception as e:  # noqa: BLE001
+            config.log("reacting to the reply failed:", repr(e))
+            return
+
+
 def first_line(m):
     """The first line of a post: of its card (a webhook's post), else of its text."""
     for a in m.get("attachments") or []:

@@ -7,7 +7,7 @@ import unittest
 from support import config
 from test_resume import Ended
 from test_hooks import A, key, prompt, stop
-from teams_bridge import procs, sessions, watch
+from teams_bridge import procs, sessions, teams, watch
 from teams_bridge.claude import hooks
 
 DEAD = 999999999  # no such pid
@@ -32,6 +32,8 @@ class Deaf(Ended):
         time.sleep(0.3)
         self.assertEqual(sum(watch.DEAF in t for t in self.mock.texts(key())), 1, "once")
         self.assertEqual(self.ran(), [], "not continued headless: it runs at its terminal")
+        mine = [m for m in self.mock.thread(key()) if teams.plain(m) == "are you there?"]
+        self.assertEqual(mine[0]["reactions"], [], "no 👀: it did not arrive")
         sessions.update(A, "", lambda s: s.update(state="working"))  # you typed there
         w.join()
 

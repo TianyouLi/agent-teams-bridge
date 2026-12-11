@@ -8,7 +8,7 @@ import time
 import unittest
 
 from support import ROOT, BridgeTest, config
-from teams_bridge import claude, procs, sessions, watch
+from teams_bridge import claude, procs, sessions, teams, watch
 from teams_bridge.claude import hooks
 from test_hooks import A, B, key, stop
 
@@ -105,6 +105,8 @@ class Ending(Ended):
         self.mock.reply(key(), "fix the bug")
         self.wait_for(lambda: self.has("fixed it"))
         self.assertTrue(self.has("Continuing this session headless"))
+        mine = [m for m in self.mock.thread(key()) if teams.plain(m) == "fix the bug"]
+        self.assertEqual([r["reactionType"] for r in mine[0]["reactions"]], [teams.SEEN], "👀, as from a listener")
         call = self.ran()[0]
         self.assertEqual(call["argv"][:7], ["-p", "--output-format", "json", "--resume", A, "--permission-mode", "auto"])
         self.assertTrue(call["prompt"].endswith("fix the bug"))

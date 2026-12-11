@@ -177,7 +177,10 @@ def look(c, s, snap, me):
             return None
         d["last"], d["answer_in"] = int(new[-1]["id"]), where
         return "\n\n".join(teams.plain(m) for m in new)
-    return sessions.update(s["id"], s["cwd"], take)
+    text = sessions.update(s["id"], s["cwd"], take)
+    if text is not None:
+        teams.acknowledge(c, new)  # 👀, as a listener does: it arrived and goes to the agent
+    return text
 
 
 def remember(s, m):

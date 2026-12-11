@@ -89,7 +89,7 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
             if new and (request or s["pending"] != turn):  # a waiting request goes first
                 text = claim(sid, cwd, turn, new, teams.answer_where(s, messages, new))
                 if text is not None:
-                    acknowledge(c, new)
+                    teams.acknowledge(c, new)
                     return text
         except graph.LoginError as e:
             config.log("reading Teams failed:", e)
@@ -115,17 +115,6 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
         except Exception as e:  # noqa: BLE001
             config.log("starting the watcher failed:", repr(e))
     return None
-
-
-def acknowledge(c, new):
-    """👀 on your replies just taken: on the phone you see that they arrived and are passed on to
-    the agent, without a post of its own. Only a sign: if it fails, the reply goes on all the same."""
-    for m in new:
-        try:
-            teams.react(c, m)
-        except Exception as e:  # noqa: BLE001
-            config.log("reacting to the reply failed:", repr(e))
-            return
 
 
 def login_alert(c, s, gone_away):
