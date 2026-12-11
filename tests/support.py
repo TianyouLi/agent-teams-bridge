@@ -13,6 +13,8 @@ os.environ["TEAMS_BRIDGE_STATE"] = os.path.join(ROOT, "state")
 # tests may run inside Claude Code: not "in a session", and not in a headless one either
 for var in ("CLAUDE_CODE_SESSION_ID", "CLAUDE_PID", "CLAUDE_CODE_ENTRYPOINT", "TEAMS_BRIDGE_RESUMED"):
     os.environ.pop(var, None)
+# the hook processes some tests run would start a real watcher, which outlives the test
+os.environ["TEAMS_BRIDGE_NO_DETACH"] = "1"
 # the mock listens on 127.0.0.1; urllib ignores CIDR entries such as 127.0.0.0/8 in no_proxy
 for var in ("no_proxy", "NO_PROXY"):
     os.environ[var] = ",".join(filter(None, [os.environ.get(var), "127.0.0.1"]))

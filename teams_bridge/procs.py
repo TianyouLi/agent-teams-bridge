@@ -100,8 +100,13 @@ def bridge(*args, launcher=LAUNCHER):
     return [sys.executable, "-I"] + ([launcher] if os.path.exists(launcher) else ["-m", "teams_bridge"]) + list(args)
 
 
+NO_DETACH = "TEAMS_BRIDGE_NO_DETACH"  # set by the tests: what their hook processes would start, is not
+
+
 def start_detached(argv, env=None):
     """Start argv on its own: no terminal, not in the hook's process group."""
+    if os.environ.get(NO_DETACH):
+        return
     kw = ({"creationflags": 0x00000008 | 0x00000200} if os.name == "nt"  # DETACHED_PROCESS, NEW_PROCESS_GROUP
           else {"start_new_session": True})
     subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
