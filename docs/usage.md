@@ -71,9 +71,11 @@ typed at its terminal) says so the next time it waits. `/away N`, `/away off` an
   line, in any of the session's posts among the channel's 50 newest, and in its current post
   however old, or in a notice of a script it started. A reply anywhere else reaches no session,
   and gets an answer saying so (see [Where your reply goes](#where-your-reply-goes)).
-- **Several machines:** use the same channel everywhere. On each machine, copy
-  `~/.config/agent-teams-bridge/config.json` to the same place, then run `teams-bridge login`
-  and `teams-bridge install`. The machines know nothing of each other: each runs on its own, and
+- **Several machines:** use the same channel everywhere. `teams-bridge invite` on a machine that
+  is set up prints a code; `teams-bridge setup --join CODE` on another one takes its team,
+  channel and webhook (and your own `client_id` and `tenant`, if you set them), logs you in and
+  installs. Copying `~/.config/agent-teams-bridge/config.json` and running `teams-bridge login`
+  and `teams-bridge install` does the same. The machines know nothing of each other: each runs on its own, and
   the channel is all they share. That is why `/sessions` is a channel post, answered by each
   machine that reads the channel at the time: one with a session waiting for you, or with an
   ended session it looks after (a machine where nothing waits reads nothing). A `/sessions`

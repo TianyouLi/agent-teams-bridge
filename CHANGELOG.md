@@ -11,6 +11,19 @@ Fixed or Removed. A release then turns Unreleased into its version and date.
 
 ## [Unreleased]
 
+### Added
+
+- `teams-bridge invite` prints a code, and `teams-bridge setup --join CODE` sets up another
+  machine with it: the same team, channel and webhook, and only a login to do.
+- `teams-bridge setup --webhook` sets or checks only the webhook.
+- Installing with `pipx install git+https://github.com/TianyouLi/agent-teams-bridge`.
+
+### Changed
+
+- `setup` asks less. A team or channel that is the only one is picked for you. It shows how to
+  import the workflow, checks the webhook link with a test card, then installs and sends a test
+  message (both by default).
+
 ## [0.6.0] - 2026-12-11
 
 The first release. It covers everything below.

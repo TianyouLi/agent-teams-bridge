@@ -26,27 +26,33 @@ Works with **Claude Code** ([details](docs/claude.md)); other agents can be adde
 
 ## Quick start
 
-1. **In Teams, once:** make a private channel, and a Workflows webhook so that your phone gets
-   notified. To set up the webhook, import [the ready-made workflow](docs/teams-workflow/workflow.zip)
-   and pick your connection, team and channel. Or follow
-   [the steps with screenshots](docs/teams-workflow.md).
-2. **On each machine:**
+1. **In Teams, once:** make a private channel for your sessions
+   ([how](docs/teams-workflow.md#1-create-a-private-channel)).
+2. **On your machine:**
 
    ```sh
-   git clone https://github.com/TianyouLi/agent-teams-bridge.git ~/agent-teams-bridge
-   python3 ~/agent-teams-bridge/bin/teams-bridge setup
+   pipx install git+https://github.com/TianyouLi/agent-teams-bridge
+   teams-bridge setup
    ```
 
-   `setup` logs you in to Microsoft (open the link, enter the code), lets you pick the team and
-   channel, and asks for the webhook link. At the end it offers `install`, which adds the Claude
-   Code hooks and starts the bridge at boot. (`pipx install ~/agent-teams-bridge` gives you a
-   `teams-bridge` command instead.)
-3. **Check the whole loop:** `teams-bridge test` posts a message and waits for your reply from
-   the phone.
+   `setup` takes you through the rest:
+   - the Microsoft login: open the link and enter the code;
+   - the team and channel (picked for you if there is only one);
+   - the webhook that makes your phone ring. It shows how to import
+     [the ready-made workflow](docs/teams-workflow/workflow.zip) in 4 steps, and checks the link
+     you paste with a test card. You can skip it and add it later with `setup --webhook`.
+   - Claude Code's hooks and the start at boot;
+   - a test message, which waits for your reply from the phone.
 
-Then restart your Claude Code sessions, and that is all.
+   No pipx? Use `git clone https://github.com/TianyouLi/agent-teams-bridge ~/agent-teams-bridge`,
+   then `python3 ~/agent-teams-bridge/bin/teams-bridge setup`.
+3. **Restart your Claude Code sessions.** That is all.
 
-**Updating:** `git pull`, then `teams-bridge install` again. It keeps everything of yours and
+**More machines:** run `teams-bridge invite` on one that is set up, and
+`teams-bridge setup --join CODE` on the new one; it only asks you to log in. The code holds the
+webhook link, so pass it only between your own machines.
+
+**Updating:** `pipx upgrade agent-teams-bridge` (or `git pull`), then `teams-bridge install` again. It keeps everything of yours and
 tells you whether anything changed; only then do running sessions need a restart.
 **Removing:** `teams-bridge uninstall` (`--purge` also removes the configuration and the login).
 

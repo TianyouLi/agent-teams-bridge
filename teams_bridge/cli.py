@@ -1,7 +1,11 @@
 """teams-bridge (agent-teams-bridge): answer your coding agent's sessions (Claude Code) from
 Microsoft Teams, e.g. on the phone.
 
-  teams-bridge setup        log in, pick the team and channel, optionally a webhook
+  teams-bridge setup        log in, pick the team and channel, the webhook; then install and test
+  teams-bridge setup --webhook
+                            set (or check) only the webhook
+  teams-bridge invite       a code for your other machines: `teams-bridge setup --join CODE`
+                            there takes this machine's team, channel and webhook
   teams-bridge install      add the hooks and the /away, /back commands to ~/.claude, and
                             start the watcher at boot (crontab, LaunchAgent, Startup folder);
                             again: updates them (e.g. after a git pull or a move)
@@ -28,6 +32,8 @@ Away mode is each session's own. In Teams: /mute or /unmute as a reply in a sess
 is for that session. /sessions as a new post: every machine lists its sessions; /help (or any
 other new post): what you can write there.
 """
+import base64
+import json
 import os
 import subprocess
 import sys
@@ -41,6 +47,9 @@ from .claude import hooks, install
 def choose(what, items, label):
     if not items:
         sys.exit("You have no %s here to choose from: in Teams, create one (see docs/teams-workflow.md)." % what)
+    if len(items) == 1:  # nothing to choose
+        print("%s: %s" % (what, label(items[0])))
+        return items[0]
     for i, x in enumerate(items, 1):
         print("  %2d. %s" % (i, label(x)))
     while True:
@@ -49,28 +58,109 @@ def choose(what, items, label):
             return items[int(a) - 1]
 
 
-def setup():
+def yes(question):
+    return input("%s [Y/n] " % question).strip().lower() in ("", "y", "yes")
+
+
+REPO = "https://github.com/TianyouLi/agent-teams-bridge"
+WEBHOOK_HELP = """
+Notifications on your phone need a Teams workflow, made once for all your machines (5 minutes;
+docs/teams-workflow.md has screenshots):
+  1. Download %s/raw/master/docs/teams-workflow/workflow.zip
+  2. https://make.powerautomate.com: My flows, Import, Import Package (Legacy). Upload the zip,
+     pick your Teams connection under Related resources, and Import.
+  3. Edit the flow agent-teams-bridge: in its four Teams actions, set Team and Channel to
+     %s. Save.
+  4. Copy the URL of its trigger, "When a Teams webhook request is received", and paste it here.
+Without it the bridge works too, posting as you (Teams doesn't notify you of that).
+Later: `teams-bridge setup --webhook`."""
+
+
+def ask_webhook(c, where):
+    """Ask for the webhook link, and check it with a test card. Returns the link, or "" (skipped)."""
+    print(WEBHOOK_HELP % (REPO, where))
+    while True:
+        url = input("webhook URL (Enter to skip): ").strip()
+        if not url:
+            return ""
+        if not url.startswith("https://"):
+            print("That is not a link (it begins with https://). Try again, or Enter to skip.")
+            continue
+        why = notice.send(dict(c, webhook=url), "✅ teams-bridge: the webhook works",
+                          ["Posts of your sessions come like this one, and notify your phone."], tries=1)
+        if why is None:
+            print("Posted a test card through it: your phone should show it in a moment.")
+            return url
+        print("Posting through it failed (%s). Check the link, or Enter to skip." % why)
+
+
+def setup(args=()):
     c = config.load()
+    if list(args) == ["--webhook"]:
+        if not (c["team"] and c["channel"]):
+            sys.exit("Run `teams-bridge setup` first.")
+        c["webhook"] = ask_webhook(c, "your channel")
+        config.write_json(config.CONFIG, c)
+        print("saved", config.CONFIG)
+        return
+    joined = join_code(args[1]) if len(args) == 2 and args[0] == "--join" else None
+    if args and joined is None:
+        sys.exit("Unknown arguments: setup %s" % " ".join(args))
+    c.update(joined or {})
     config.write_json(config.CONFIG, c)
     try:
         graph.my_id()
     except Exception:  # noqa: BLE001  no token yet, or it expired
         graph.login()
-    team = choose("team", graph.call(c, "/me/joinedTeams")["value"], lambda t: t["displayName"])
-    chans = graph.call(c, "/teams/%s/channels" % team["id"])["value"]
-    ch = choose("channel", chans, lambda x: "%s (%s)" % (x["displayName"], x.get("membershipType", "")))
-    c["team"], c["channel"] = team["id"], ch["id"]
-    print("\nOptional: a Teams Workflows webhook for the same channel, so that your phone is notified")
-    print("(docs/teams-workflow.md: a workflow 'When a Teams webhook request is received').")
-    c["webhook"] = input("webhook URL (Enter to skip): ").strip()
+    if joined:
+        graph.call(c, teams.channel(c) + "?$top=1")  # (you can read it: you are a member)
+        print("Joined the team, channel and webhook of your other machine.")
+    else:
+        team = choose("team", graph.call(c, "/me/joinedTeams")["value"], lambda t: t["displayName"])
+        chans = graph.call(c, "/teams/%s/channels" % team["id"])["value"]
+        ch = choose("channel", chans, lambda x: "%s (%s)" % (x["displayName"], x.get("membershipType", "")))
+        c["team"], c["channel"] = team["id"], ch["id"]
+        graph.call(c, teams.channel(c) + "?$top=1")
+        c["webhook"] = ask_webhook(c, "%s / %s" % (team["displayName"], ch["displayName"]))
     config.write_json(config.CONFIG, c)
-    graph.call(c, teams.channel(c) + "?$top=1")
     print("saved", config.CONFIG)
-    print("On your other machines, copy this file to the same place and run `teams-bridge login` and")
-    print("`teams-bridge install` there.")
-    if input("\nAdd the hooks to Claude Code now? [Y/n] ").strip().lower() in ("", "y", "yes"):
+    print("Your other machines: `teams-bridge invite` here gives the code for `teams-bridge setup --join`.")
+    if yes("\nAdd the hooks to Claude Code now?"):
         main(["install"])
-    print("Try it: `teams-bridge test`. A session that waits 10 minutes for you posts by itself; /away: at once.")
+    if yes("\nSend a test message now, and wait for your reply from the phone?"):
+        selftest()
+    print("Done. A session that waits 10 minutes for you posts by itself; /away: at once.")
+
+
+CODE = "tb1."  # (a version: what the code holds may change)
+
+
+def invite():
+    """A code that sets up another machine like this one: team, channel, webhook, and the app if
+    it is not the default."""
+    c, default = config.load(), dict(config.DEFAULTS)
+    if not (c["team"] and c["channel"]):
+        sys.exit("Run `teams-bridge setup` first.")
+    keys = ["team", "channel", "webhook"] + [k for k in ("client_id", "tenant") if c[k] != default[k]]
+    data = json.dumps({k: c[k] for k in keys}, separators=(",", ":")).encode()
+    print("On your other machine, after installing the bridge there:\n")
+    print("  teams-bridge setup --join " + CODE + base64.urlsafe_b64encode(data).decode().rstrip("="))
+    if c["webhook"]:
+        print("\nThe code holds the webhook link, which lets anyone post to the channel: give it only to")
+        print("your own machines (not in a chat or a ticket).")
+
+
+def join_code(code):
+    if not code.startswith(CODE):
+        sys.exit("That is not a code from `teams-bridge invite`.")
+    try:
+        raw = code[len(CODE):]
+        data = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
+    except ValueError:
+        sys.exit("That code is broken (cut short when copied?): run `teams-bridge invite` again.")
+    if not isinstance(data, dict) or not (data.get("team") and data.get("channel")):
+        sys.exit("That code is broken: run `teams-bridge invite` again.")
+    return {k: data[k] for k in ("team", "channel", "webhook", "client_id", "tenant") if k in data}
 
 
 def set_away(word, arg):
@@ -222,8 +312,10 @@ def command(cmd, argv):
         do_install()
     elif cmd == "uninstall" and argv[1:] in ([], ["--purge"]):
         do_uninstall(argv[1:] == ["--purge"])
-    elif cmd in ("setup", "status", "test", "login", "watch"):
-        {"setup": setup, "status": status, "test": selftest, "login": graph.login, "watch": watch.watch}[cmd]()
+    elif cmd == "setup":
+        setup(argv[1:])
+    elif cmd in ("status", "test", "login", "watch", "invite"):
+        {"status": status, "test": selftest, "login": graph.login, "watch": watch.watch, "invite": invite}[cmd]()
     elif cmd == "send":
         notice.main(argv[1:])
     elif cmd in ("help", "-h", "--help"):
