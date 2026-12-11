@@ -11,7 +11,7 @@ This is the one-time setup in Microsoft Teams. You need it once for all your mac
   through the webhook when one is configured, and falls back to Graph if the webhook fails.
 
 When you are done, run `teams-bridge setup`: it asks for the team, the channel and the webhook
-link (see the [README](../README.md#install)).
+link (see the [README](../README.md#quick-start)).
 
 ## Before you start: a team where you can add a private channel
 
@@ -131,7 +131,7 @@ teams-bridge test      # posts a test message through the webhook and waits for 
 ```
 
 On another machine, copy `config.json` and run `teams-bridge login` and `teams-bridge install`
-there (see [Several machines](../README.md#use)). The same channel and workflow serve every
+there (see [Several machines](usage.md#in-the-channel-and-at-the-terminal)). The same channel and workflow serve every
 machine.
 
 ## What the bridge sends

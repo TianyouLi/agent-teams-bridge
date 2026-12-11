@@ -1,6 +1,6 @@
 # Claude Code
 
-What is particular to Claude Code. For everything else, see the [README](../README.md).
+What is particular to Claude Code. For everything else, see the [README](../README.md) and [usage.md](usage.md).
 
 The bridge connects to Claude Code through its [hooks](https://code.claude.com/docs/en/hooks),
 so it works with any login: Claude.ai, Console, Amazon Bedrock, Vertex AI.
@@ -14,10 +14,10 @@ so it works with any login: Claude.ai, Console, Amazon Bedrock, Vertex AI.
 - It adds the `/away` and `/back` slash commands to `~/.claude/commands`. If you have your own
   commands of those names, they are kept; type `! teams-bridge away` or `! teams-bridge back` in
   the session instead (`install` prints the full command if `teams-bridge` is not on your PATH).
-- It starts the watcher at boot (see the README).
+- It starts the watcher at boot (see [usage.md](usage.md#in-the-channel-and-at-the-terminal)).
 
 Restart running Claude Code sessions so that they load the hooks and the commands. Running
-`install` again replaces our hooks and commands and keeps everything else (see the README for
+`install` again replaces our hooks and commands and keeps everything else (see [usage.md](usage.md#installing-again-uninstalling-notifications) for
 updates, moves and uninstalling). `teams-bridge uninstall` removes our hooks and commands;
 `settings.json.bak` stays.
 
@@ -43,8 +43,8 @@ it (read from the session's transcript, at each turn). A rename shows from the n
 thread stays the same, since replies are found by the key.
 
 `/away` and `/back` typed in a session run `teams-bridge away …` and `teams-bridge back` for that
-session, through the slash commands. In its Teams thread, use `/mute` and `/unmute` (see the
-README).
+session, through the slash commands. In its Teams thread, use `/mute` and `/unmute` (see
+[usage.md](usage.md)).
 
 ## The hooks
 

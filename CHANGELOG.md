@@ -1,7 +1,7 @@
 # Changelog
 
-What changes from one release to the next, for people who use the bridge. The README describes
-how it works now; this file says what is new, changed or fixed. The format follows
+What changes from one release to the next, for people who use the bridge. The README and
+[docs/usage.md](docs/usage.md) describe how it works now; this file says what is new, changed or fixed. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the version numbers follow
 [Semantic Versioning](https://semver.org/) (`version` in `pyproject.toml`, and a tag `vX.Y.Z`
 for each release).
