@@ -56,7 +56,8 @@ class RealCrontab(unittest.TestCase):
         autostart.enable()
         autostart.enable()
         with open(self.table) as f:
-            self.assertEqual(f.read().count("# teams-bridge"), 1)
+            mine = [x for x in f.read().splitlines() if x.endswith("# teams-bridge")]
+        self.assertEqual([x.split()[0] for x in mine], ["@reboot", "*/10"], "at boot, and every 10 minutes")
         autostart.disable()
         with open(self.table) as f:
             self.assertEqual(f.read(), MINE)
@@ -76,6 +77,7 @@ class Files(unittest.TestCase):
         p = plistlib.loads(autostart.plist(["/usr/bin/python3", "-I", "/x&y/teams-bridge", "watch"]).encode())
         self.assertEqual(p["ProgramArguments"], ["/usr/bin/python3", "-I", "/x&y/teams-bridge", "watch"])
         self.assertTrue(p["RunAtLoad"])
+        self.assertEqual(p["StartInterval"], 600)
         self.assertEqual(p["Label"], autostart.LABEL)
 
     def test_startup_command(self):

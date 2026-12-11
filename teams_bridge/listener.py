@@ -42,6 +42,10 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
             return None
         if answered and answered():
             return None
+        try:  # the watcher and the listeners look after each other (see watch.needed)
+            watch.ensure(c)
+        except Exception as e:  # noqa: BLE001
+            config.log("starting the watcher failed:", repr(e))
         gone_away = resumed or away.is_away(s) or away.due(c, s, time.time() - start, graph.teams_now())
         try:
             me = graph.my_id()

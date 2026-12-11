@@ -7,7 +7,7 @@ import unittest
 from support import config
 from test_resume import Ended
 from test_hooks import A, key, prompt, stop
-from teams_bridge import sessions, watch
+from teams_bridge import procs, sessions, watch
 from teams_bridge.claude import hooks
 
 DEAD = 999999999  # no such pid
@@ -67,6 +67,41 @@ class Deaf(Ended):
         self.assertFalse(sessions.deaf(sessions.load(A)))
         self.mock.reply(key(), "for the new listener")
         self.assertTrue(job.join().endswith("for the new listener"))
+
+
+class LookAfterEachOther(Ended):
+    """While a session runs, its listener or the watcher is there: each starts the other."""
+    def test_a_listener_starts_a_watcher_that_is_gone(self):
+        config.write_json(watch.WATCHER, {"pid": DEAD})
+        job = self.waiting()
+        self.wait_for(lambda: self.detached)
+        self.assertEqual(self.detached, [procs.bridge("watch")], "once, not at every read")
+        hooks.handle(prompt(A))
+        job.join()
+
+    def test_the_watcher_stays_while_a_session_runs_and_reads_nothing(self):
+        self.set_config(max_wait_seconds=60)
+        job = self.waiting()
+        hooks.handle(prompt(A))  # it works: no listener, no read of Teams
+        job.join()
+        reads = self.mock.reads()
+        w = self.watcher()
+        time.sleep(0.5)
+        self.assertEqual(config.read_json(watch.WATCHER)["pid"], os.getpid(), "it stays")
+        self.assertEqual(self.mock.reads(), reads)
+        config.write_json(sessions.path(A), dict(sessions.load(A), at=time.time() - 61))  # nothing left
+        w.join()
+
+    def test_a_watcher_just_started_is_not_started_again(self):
+        self.waiting()
+        self.end()
+        c = config.load()
+        watch.ensure(c)
+        watch.ensure(c)
+        self.assertEqual(len(self.detached), 1)
+        config.write_json(watch.WATCHER, dict(config.read_json(watch.WATCHER), started=time.time() - watch.STARTING))
+        watch.ensure(c)
+        self.assertEqual(len(self.detached), 2, "it did not come up: started again")
 
 
 if __name__ == "__main__":

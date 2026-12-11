@@ -1,10 +1,12 @@
 """Starting the watcher (watch.py) when the machine starts, so that sessions that ended with a
-reboot can still be continued from Teams. Nothing else of the bridge needs to run at boot: the
-hooks start with the agent, and the watcher stops on its own when nothing is left to watch.
+reboot can still be continued from Teams, and again every 10 minutes, in case it and the
+listeners (which start it as well) were all killed. Nothing else of the bridge needs to run at
+boot: the hooks start with the agent, and the watcher stops on its own when nothing is left to
+watch (one started while another runs, or with nothing to watch, stops at once).
 
-  Linux and other Unix   a line in your crontab: @reboot ... # teams-bridge
-  macOS                  a LaunchAgent (at login): ~/Library/LaunchAgents/<LABEL>.plist
-  Windows                a command in your Startup folder (at login)
+  Linux and other Unix   lines in your crontab: @reboot ... and */10 * * * * ... # teams-bridge
+  macOS                  a LaunchAgent (at login, then every 10 minutes): ~/Library/LaunchAgents/<LABEL>.plist
+  Windows                a command in your Startup folder (at login only)
 
 All are your own user's, need no administrator, and are removed by `teams-bridge uninstall`.
 """
@@ -28,8 +30,11 @@ def shell_line(argv):
 
 # ---------------------------------------------------------------- crontab (text in, text out)
 
-def with_line(crontab, line):
-    return without_line(crontab) + "%s %s\n" % (line, MARK)
+EVERY = 600  # seconds: how often the watcher is started again (if it is not running)
+
+
+def with_line(crontab, *lines):
+    return without_line(crontab) + "".join("%s %s\n" % (line, MARK) for line in lines)
 
 
 def without_line(crontab):
@@ -59,8 +64,9 @@ def plist(argv):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
             '<plist version="1.0"><dict><key>Label</key><string>%s</string>'
-            '<key>ProgramArguments</key><array>%s</array><key>RunAtLoad</key><true/></dict></plist>\n'
-            % (LABEL, items))
+            '<key>ProgramArguments</key><array>%s</array><key>RunAtLoad</key><true/>'
+            '<key>StartInterval</key><integer>%d</integer></dict></plist>\n'
+            % (LABEL, items, EVERY))
 
 
 def startup_cmd(argv):
@@ -85,8 +91,9 @@ def enable():
     """Start the watcher at boot (or login). Returns a description of what was set up, or None."""
     argv, kind = procs.bridge("watch"), where()
     if kind == "cron":
-        write_crontab(with_line(read_crontab(), "@reboot " + shell_line(argv)))
-        return "your crontab (@reboot)"
+        line = shell_line(argv) + " >/dev/null 2>&1"
+        write_crontab(with_line(read_crontab(), "@reboot " + line, "*/%d * * * * %s" % (EVERY // 60, line)))
+        return "your crontab (@reboot, and every %d minutes)" % (EVERY // 60)
     if kind in ("launchd", "startup"):
         os.makedirs(os.path.dirname(path_of(kind)), exist_ok=True)
         with open(path_of(kind), "w", encoding="utf-8") as f:

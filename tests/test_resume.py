@@ -177,14 +177,14 @@ class Ending(Ended):
         self.end()
         hooks.handle({"hook_event_name": "UserPromptSubmit", "session_id": A, "cwd": self.proj, "prompt": "hi"})
         self.assertFalse(sessions.gone(sessions.load(A)))
-        watch.watch()  # nothing to watch: returns at once
+        watch.watch()  # nothing to continue (it stays while the session runs: 3 s here)
         self.assertFalse(os.path.exists(self.calls))
 
     def test_one_watcher_per_machine(self):
         self.waiting()
         self.end()
         w = self.watcher()
-        self.wait_for(lambda: os.path.exists(watch.WATCHER))
+        self.wait_for(lambda: config.read_json(watch.WATCHER, {}).get("pid"))
         self.assertFalse(watch.take_over())
         watch.ensure(config.load())
         self.assertEqual(self.detached, [procs.bridge("watch")])  # only the one from SessionEnd

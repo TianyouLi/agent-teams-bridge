@@ -157,15 +157,21 @@ the key and hour in the `thread` field, or starts a new post when the field is e
   watcher leaves it alone. How a session is continued depends on its agent (for Claude Code,
   `claude -p --resume`).
 - **At boot**, `install` starts the watcher under your own user, with no administrator needed:
-  a `@reboot` line in your crontab (Linux), a LaunchAgent (macOS, at login), or a command in the
-  Startup folder (Windows, at login). `uninstall` removes it. The watcher stops on its own when
-  nothing is left to watch. It starts the agent through your login shell
+  lines in your crontab (Linux: `@reboot`, and every 10 minutes), a LaunchAgent (macOS: at login,
+  and every 10 minutes), or a command in the Startup folder (Windows, at login). `uninstall`
+  removes it. A watcher started while one runs, or with nothing to do, stops at once. It starts the agent through your login shell
   (`<your shell> -lic '<agent> …'`, the shell of your account), the way your terminal does. So
   whatever your shell sets up for the agent applies there too, such as a wrapper function, its
   login or PATH. A shell that is not sh-like (e.g. fish), and `"shell": "none"`, run the agent's
   program directly.
 - **Ending the wait:** a listener quits when the session moves on, ends, or its process goes away,
   and after `teams-bridge uninstall`.
+- **The watcher and the listeners look after each other:** the watcher runs as long as the
+  machine has a session (one that ended less than 7 days ago, or one that runs). For a running
+  session it only checks its state on the machine, and reads nothing from Teams. Every listener
+  starts the watcher again when it is gone. The watcher notices a running session whose listener
+  is gone, and tells your reply so. If both were killed at once, the crontab or LaunchAgent
+  starts the watcher again within 10 minutes (not on Windows).
 - **Expired login:** Microsoft logins expire, e.g. after 90 days without use. Then Teams can't be
   read. With a webhook set up, a waiting session still says so in its thread, at most twice a
   day: run `teams-bridge login` on that machine.
@@ -222,8 +228,7 @@ Whatever state the session is in, a reply in its thread, or in a notice of a scr
 - **Answers of the bridge itself** come once, for what is less than an hour old. "No session
   gets this reply" comes from the machine the post names (its host is in a session's post, and
   in a notice); the list for a new post from the first machine that sees it. A machine reads the
-  channel while one of its sessions waits or its watcher runs (for 7 days after a session
-  ended there): with neither, nothing answers.
+  channel while one of its sessions waits, or for a session that ended or is deaf (its watcher).
 - **Rebooting a machine:** its watcher starts at boot; its first reads may fail until the network
   is up, and are tried again. A session that is not opened again counts as ended, and the watcher
   continues it when you reply. A session opened again in a terminal (e.g. restored by tmux) runs

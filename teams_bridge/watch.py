@@ -52,10 +52,28 @@ def tell_deaf(c, s, snap, me):
             "Then send your reply once more." % teams.host()], where=teams.answer_where(s, messages, new)))
 
 
+def needed(c):
+    """The watcher runs while this machine has a session: one that ended (to be continued), and
+    also one that runs, so that a session whose listener disappears is noticed (it is deaf). It
+    reads Teams only for the first two; for running sessions it only looks at their state here."""
+    return bool(sessions.all_sessions(within=c["max_wait_seconds"]))
+
+
 def ensure(c):
-    """Start this machine's watcher if there is something to watch and it is not running."""
-    if not config.off() and watched(c) and not procs.alive_any(config.read_json(WATCHER, {}).get("pid")):
-        procs.start_detached(procs.bridge("watch"), env=procs.clean_env(agents.env_vars()))
+    """Start this machine's watcher if it is needed and not running. Cheap while it runs: the
+    listeners call it as they wait, so that the watcher is never gone for long."""
+    w = config.read_json(WATCHER, {})
+    if config.off() or procs.alive_any(w.get("pid")) or 0 <= time.time() - w.get("started", 0) < STARTING or not needed(c):
+        return
+    with config.lock(WATCHER + ".lock"):
+        w = config.read_json(WATCHER, {})
+        if procs.alive_any(w.get("pid")) or 0 <= time.time() - w.get("started", 0) < STARTING:
+            return
+        config.write_json(WATCHER, dict(w, started=time.time()))  # (it takes a moment to say it runs)
+    procs.start_detached(procs.bridge("watch"), env=procs.clean_env(agents.env_vars()))
+
+
+STARTING = 30  # seconds: a watcher just started is not started again meanwhile
 
 
 def take_over():
@@ -70,7 +88,7 @@ def take_over():
 def give_up(c, runs):
     """Stop watching when nothing is left (under the lock, so that a newly ended session is not missed)."""
     with config.lock(WATCHER + ".lock"):
-        if not config.off() and (watched(c) or any(t.is_alive() for t in runs.values())):
+        if not config.off() and (needed(c) or any(t.is_alive() for t in runs.values())):
             return False
         if os.path.exists(WATCHER):
             os.remove(WATCHER)
@@ -79,7 +97,8 @@ def give_up(c, runs):
 
 def watch():
     c = config.load()
-    if not (c["team"] and c["channel"]) or config.off() or not take_over():
+    # (not needed: no word in the log, as when cron starts it every 10 minutes for nothing)
+    if not (c["team"] and c["channel"]) or config.off() or not needed(c) or not take_over():
         return
     config.log("watcher started")
     runs = {}  # session id -> thread running its agent
