@@ -103,6 +103,13 @@ def listen(c, sid, cwd, turn, title, lines, pid=None, program="", answered=None,
             due_in = max(start + d * 60 - time.time(), (s["local"]["id"] + d * 60000 - graph.teams_now()) / 1000)
             pause = max(0.05, min(pause, due_in))
         time.sleep(pause)
+    if not resumed:  # its wait ran out: the session is deaf now, and the watcher says so to a reply
+        try:
+            sessions.update(sid, cwd, lambda d: d.update(listener=dict(d["listener"], pid=None))
+                            if (d["listener"] or {}).get("pid") == os.getpid() else d)
+            watch.ensure(c)
+        except Exception as e:  # noqa: BLE001
+            config.log("starting the watcher failed:", repr(e))
     return None
 
 

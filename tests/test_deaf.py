@@ -45,6 +45,12 @@ class Deaf(Ended):
         sessions.update(A, "", lambda s: s.update(state="working"))
         w.join()
 
+    def test_a_wait_that_runs_out_starts_the_watcher(self):
+        self.set_config(max_wait_seconds=0.5, away_after_minutes="off")
+        self.assertIsNone(hooks.handle(stop(A)))
+        self.assertTrue(sessions.deaf(sessions.load(A)))
+        self.assertEqual([argv[-1] for argv in self.detached], ["watch"])
+
     def test_which_sessions_are_deaf(self):
         s = dict(sessions.new(A, ""), state="waiting")
         self.assertFalse(sessions.deaf(s), "no listener known (before this was recorded)")
